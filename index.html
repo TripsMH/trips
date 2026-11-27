@@ -103,8 +103,8 @@ function vSearch(){const s=S.search;
  <span class="lbl">Anything else</span><input value="${esc(s.note)}" placeholder="Morning departure, aisle seat…" data-f="search" data-k="note"></div>
  <button class="btn go wide" data-act="sendsearch">Ask Instinct to search flights</button>
  <div class="card"><div class="mu">Message that will open in WhatsApp:</div><div class="msg">${esc(searchText())}</div><div class="mu">You send it, and options come back in chat. Nothing is booked or paid from here.</div></div>`}
-function searchText(){const s=S.search;const parts=[`Find flights ${s.from||'?'} ${s.oneway?'→':'⇄'} ${s.to||'?'}`];
- parts[0]+=s.out?`, out ${fd(s.out,true)}`:'';if(!s.oneway&&s.back)parts[0]+=`, back ${fd(s.back,true)}`;parts[0]+=s.pax>1?`, ${s.pax} passengers.`:'.';
+function searchText(){const s=S.search;const rt=!s.oneway&&s.back;const parts=[`Find flights ${s.from||'(from?)'} ${rt?'⇄':'→'} ${s.to||'(to?)'}`];
+ parts[0]+=s.out?`, out ${fd(s.out,true)}`:'';if(!s.oneway&&s.back)parts[0]+=`, back ${fd(s.back,true)}`;parts[0]+=s.pax>1?`, ${s.pax} passengers.`:'.';if(!s.oneway&&!s.back)parts.push('Return flight wanted, return date not decided yet.');
  if(s.airline)parts.push(`Prefer ${s.airline}.`);if(s.loyalty){const l=S.loyalty.find(x=>x.prog===s.loyalty);parts.push(s.sendnum&&l&&l.number?`Loyalty: ${s.loyalty}, number ${l.number}.`:`Loyalty programme: ${s.loyalty}. I will add the number myself when booking.`)}if(s.note)parts.push(s.note.replace(/\.?$/,'.'));parts.push('Show options, don’t book.');return parts.join(' ')}
 function vLoy(){return `<h1>Loyalty numbers</h1><p class="sub">Airlines and hotels, in one list</p>
  ${S.loyalty.map(l=>`<div class="card"><div class="row"><b>${esc(l.prog)}</b><span><button class="btn sm" data-act="copyl" data-i="${l.id}">Copy</button> <button class="btn sm danger" data-act="dell" data-i="${l.id}">✕</button></span></div><div style="margin-top:4px;font-size:18px;letter-spacing:.5px">${esc(l.number)}</div>${l.note?`<div class="mu">${esc(l.note)}</div>`:''}</div>`).join('')||'<div class="card mu">None yet.</div>'}
@@ -134,7 +134,7 @@ const A={
   ask(`About my trip "${t.name||'trip'}"${t.start?` (${range(t)})`:''}${t.route?`, ${t.route}`:''}${h.name?`, staying at ${h.name}`:''}. ${q||'Can you help with this trip?'}`)},
  findfl:e=>{const t=trip(e.dataset.t);const f=t.flights[0];S.search.out=t.start||'';S.search.back=t.end||'';if(t.route){const m=t.route.match(/([A-Za-z]{3})\s*[⇄→\-–>]+\s*([A-Za-z]{3})/);if(m){S.search.from=m[1].toUpperCase();S.search.to=m[2].toUpperCase()}}S.tab='search';save();render()},
  rt:e=>{S.search.oneway=e.dataset.v==='1';save();render()},
- sendsearch:()=>ask(searchText()),
+ sendsearch:()=>{const s=S.search;if(!s.from||!s.to||!s.out){toast('Add from, to and the out date first');return}ask(searchText())},
  addl:()=>{const p=document.getElementById('lp').value.trim(),n=document.getElementById('ln').value.trim();if(!p||!n)return toast('Programme and number needed');S.loyalty.push({id:uid(),prog:p,number:n,note:document.getElementById('lnote').value.trim()});save();render()},
  dell:e=>{if(confirm('Remove this number?')){S.loyalty=S.loyalty.filter(l=>l.id!==e.dataset.i);save();render()}},
  copyl:async e=>{const l=S.loyalty.find(x=>x.id===e.dataset.i);try{await navigator.clipboard.writeText(l.number);toast('Copied')}catch(x){toast('Could not copy')}},
