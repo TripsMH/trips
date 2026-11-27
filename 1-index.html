@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trips</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1c2733;--mu:#5b6b7a;--line:#e3e8ee;--ac:#0f766e;--ac2:#e0f2f1;--warn:#9a6700;--wbg:#fff3d6;--chip:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202b;--ink:#eaf0f5;--mu:#9aabba;--line:#2a3743;--ac:#2dd4bf;--ac2:#12332f;--warn:#f5c04a;--wbg:#3a2f12;--chip:#22303b}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:14px 12px 92px}
+h1{font-size:24px;margin:6px 4px 2px}.sub{color:var(--mu);font-size:13px;margin:0 4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.card.tap{cursor:pointer}.mu{color:var(--mu);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-weight:600}
+.btn.go{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.wide{width:100%;margin-bottom:10px}.btn.sm{padding:6px 10px;font-size:13px}.btn.danger{color:#c0392b}
+.chip{display:inline-block;border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;margin:4px 4px 0 0;font:inherit;font-size:14px}.chip.on{background:var(--ac);color:#fff;font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;background:var(--ac2);color:var(--ac);font-weight:600;margin:2px 3px 0 0}.tag.w{background:var(--wbg);color:var(--warn)}.tag.g{background:var(--chip);color:var(--mu)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:80px}.lbl{font-size:12px;color:var(--mu);margin:8px 0 3px;display:block}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+h3{margin:0 0 6px;font-size:16px}.fl{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;color:var(--mu);padding:14px 4px;font:inherit;font-size:13px}.nav button.on{color:var(--ac);font-weight:700}
+.msg{background:#dcf8c6;color:#1b3a12;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.45}
+.ck{display:flex;gap:10px;align-items:center;padding:6px 0}.ck input{width:20px;height:20px}.done{text-decoration:line-through;color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+.pv{position:fixed;inset:0;z-index:99;background:#fff;color:#1c2733;display:flex;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.pv .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.pv .hd b{font-size:17px}.pv .bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:10px 0}
+.pv .bd img{max-width:100%;max-height:100%;object-fit:contain}.pv .bd iframe{width:100%;height:100%;border:0}.pv .ft{text-align:center;color:#5b6b7a;font-size:13px}
+.pv .nv{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.pv .btn{background:#fff;color:#1c2733;border-color:#e3e8ee}
+.ins{background:var(--ac2);border:1px solid var(--ac);border-radius:16px;padding:12px 14px;margin-bottom:10px}.ins b{color:var(--ac)}.ins .b2{display:flex;gap:8px;margin-top:8px}.ins.w{background:var(--wbg);border-color:var(--warn)}.ins.w b{color:var(--warn)}.dy{border-top:1px solid var(--line);padding:8px 0}.dy .dd{font-weight:700;margin-bottom:3px}.it{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:14px;flex-wrap:wrap}.it .tag{min-width:62px;text-align:center}.it a{margin-left:auto;font-size:12px;color:var(--ac);white-space:nowrap}.it.cl{color:var(--mu)}
+</style></head><body><div id="app"></div><div id="toast"></div><div class="nav" id="nav"></div>
+<script>
+const KEY='trips.v1';const uid=()=>Math.random().toString(36).slice(2,10);
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return{v:1,trips:[],loyalty:[],settings:{instinct:'+16508702892',mesa:'https://restaurantsmh.github.io/restaurants/index.html?source=pwa'},tab:'trips',filter:'up',open:null,edit:null,search:{from:'MAD',to:'',out:'',back:'',oneway:false,airline:'',loyalty:'',pax:1,note:''},lastBackup:0}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>s?new Date(s+'T00:00:00'):null;
+const fd=(s,y)=>s?pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',...(y?{year:'numeric'}:{})}):'';
+const days=s=>Math.round((pd(s)-today())/864e5);
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
+const trip=id=>S.trips.find(t=>t.id===id);
+const isPast=t=>t.status!=='idea'&&(t.end||t.start)&&days(t.end||t.start)<0;
+const range=t=>t.start?(t.end&&t.end!==t.start?`${fd(t.start)} – ${fd(t.end)}`:fd(t.start)):'Dates to add';
+function when(t){if(!t.start)return'';const d=days(t.start);if(isPast(t))return'done';if(d<=0&&(!t.end||days(t.end)>=0))return'now';return d===1?'tomorrow':`in ${d} days`}
+function ask(text){const n=(S.settings.instinct||'+16508702892').replace(/\D/g,'');if(!n){toast('Add Instinct’s WhatsApp number in Settings first');return}window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`,'_blank','noopener')}
+/* ---------- Shared backup (Notion, through the Pocket CRM service) ---------- */
+const SB=(()=>{const DEF='https://contact-capture.matthias-homan.workers.dev',K={url:'sb.url',tok:'sb.token',auto:'sb.autoAt',last:'sb.lastOk'};
+ const get=(k,d='')=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const b64=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const pipe=async(bytes,st)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(st)).arrayBuffer());
+ const api={url:()=>(get(K.url)||DEF).replace(/\/+$/,''),token:()=>get(K.tok),configured:()=>!!get(K.tok),setup(u,t){set(K.url,(u||'').trim());set(K.tok,(t||'').trim())},lastOk:()=>Number(get(K.last,'0'))||0,
+  device(){return /Android/.test(navigator.userAgent)?'Android phone':'Browser'},
+  async pack(o){const b=new TextEncoder().encode(JSON.stringify(o));if(typeof CompressionStream==='function')return 'gz:'+b64(await pipe(b,new CompressionStream('gzip')));return 'raw:'+b64(b)},
+  async unpack(s){const raw=unb64(s.slice(s.indexOf(':')+1));const b=s.startsWith('gz:')?await pipe(raw,new DecompressionStream('gzip')):raw;return JSON.parse(new TextDecoder().decode(b))},
+  async call(path,init={}){let res;try{res=await fetch(api.url()+path,Object.assign({},init,{headers:Object.assign({Authorization:'Bearer '+api.token()},init.body?{'Content-Type':'application/json'}:{}),signal:AbortSignal.timeout(45000)}))}catch(e){throw new Error('Could not reach the Pocket CRM service. Check the signal and the address.')}
+   const d=await res.json().catch(()=>({}));if(!res.ok)throw new Error(res.status===401?'The access token is wrong. Use the same token as Pocket CRM.':(d.error||'The service said no ('+res.status+').'));return d},
+  async save(app,obj){const data=await api.pack(obj);const r=await api.call('/backup/save',{method:'POST',body:JSON.stringify({app,data,device:api.device()})});set(K.last,String(Date.now()));return r.backup},
+  async load(app){const r=await api.call('/backup/load?app='+app);return Object.assign({},r,{object:await api.unpack(r.data)})},
+  async auto(app,make){if(!api.configured()||!navigator.onLine)return false;if(Date.now()-(Number(get(K.auto,'0'))||0)<20*3600*1000)return false;try{const o=make();if(!o)return false;set(K.auto,String(Date.now()));await api.save(app,o);return true}catch(e){set(K.auto,'0');return false}}};
+ return api})();
+function sbMsg(m,ok){const e=document.getElementById('sbMsg');if(e){e.textContent=m;e.style.color=ok?'var(--ac)':'#c0392b'}}
+function sbRef(){const e=document.getElementById('sbLine');if(e)e.textContent=sbLine()}
+function sbLine(){return SB.configured()?(SB.lastOk()?'Last Notion backup '+new Date(SB.lastOk()).toLocaleString('en-GB')+'.':'Token saved, no Notion backup from this phone yet.'):'Not connected yet. The token is the same one Pocket CRM uses.'}
+const APPID='trips';
+const payload=()=>{const inc=!!S.settings.bkNum;return{v:1,app:APPID,saved:new Date().toISOString(),data:S.trips.length||S.loyalty.length?JSON.parse(JSON.stringify({trips:S.trips,loyalty:S.loyalty.map(l=>inc?l:{...l,number:''})})):null}};
+function merge(d){let a=0,b=0;const has=(l,id)=>l.some(x=>x.id===id);
+ for(const t of d.trips||[])if(!has(S.trips,t.id)){S.trips.push(t);a++}
+ for(const l of d.loyalty||[])if(!has(S.loyalty,l.id)){S.loyalty.push(l);b++}
+ return a+' trip'+(a==1?'':'s')+' and '+b+' loyalty programme'+(b==1?'':'s')+' added'+(b?' (numbers are not in the shared backup, add them again)':'')}
+/* ---------- views ---------- */
+function render(){
+ document.getElementById('nav').innerHTML=[['trips','Trips'],['search','Search'],['loy','Loyalty'],['set','Settings']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');
+ document.getElementById('app').innerHTML=(S.tab==='trips'?(S.open?vTrip(trip(S.open)):vTrips()):S.tab==='search'?vSearch():S.tab==='loy'?vLoy():vSet())+(SHEET?vSheet():'')}
+function vTrips(){
+ const f=S.filter,list=S.trips.filter(t=>f==='up'?t.status!=='idea'&&!isPast(t):f==='past'?isPast(t):t.status==='idea').sort((a,b)=>(a.start||'9')<(b.start||'9')?(f==='past'?1:-1):(f==='past'?-1:1));
+ const chips=[['up','Upcoming'],['past','Past'],['idea','Ideas']].map(([k,l])=>`<span class="chip ${f===k?'on':''}" data-act="filter" data-v="${k}">${l}</span>`).join('');
+ return `<h1>Trips</h1><p class="sub">One place per trip</p>${vBanners()}<div style="margin:0 0 8px">${chips}</div>
+ ${list.map(t=>{const w=when(t);return `<div class="card tap" data-act="open" data-t="${t.id}"><div class="row"><b>${esc(t.name||'Untitled trip')}</b>${w?`<span class="tag">${w}</span>`:''}</div><div class="mu" style="margin:3px 0 4px">${esc(range(t))}${t.route?' · '+esc(t.route):''}</div>${t.flights.length?'<span class="tag">Flights</span>':'<span class="tag w">No flight yet</span>'}${t.hotel&&t.hotel.name?'<span class="tag">Hotel</span>':''}${t.notes?'<span class="tag g">Notes</span>':''}${t.checklist.some(c=>!c.d)?`<span class="tag g">${t.checklist.filter(c=>!c.d).length} to do</span>`:''}</div>`}).join('')||`<div class="card mu">${f==='up'?'No upcoming trips.':f==='past'?'No past trips.':'No ideas saved.'}</div>`}
+ <button class="btn go wide" data-act="newtrip">+ New trip</button>`}
+function vTrip(t){
+ if(!t){S.open=null;return vTrips()}
+ const ed=S.edit===t.id;
+ if(PS[t.id]===undefined){PS[t.id]=null;loadPS(t.id)}
+ const fl=t.flights.map(f=>`<div class="fl"><div class="row"><b>${esc(f.label||'Flight')} · ${esc(fd(f.date))}</b>${ed?`<button class="btn sm danger" data-act="delfl" data-i="${f.id}">✕</button>`:''}</div>
+  ${ed?`<div class="g2"><div><span class="lbl">Label</span><input value="${esc(f.label)}" data-f="flight" data-id="${f.id}" data-k="label"></div><div><span class="lbl">Date</span><input type="date" value="${esc(f.date)}" data-f="flight" data-id="${f.id}" data-k="date"></div>
+  <div><span class="lbl">Route</span><input value="${esc(f.route)}" placeholder="MAD → VIE" data-f="flight" data-id="${f.id}" data-k="route"></div><div><span class="lbl">Times</span><input value="${esc(f.times)}" placeholder="10:05–12:50" data-f="flight" data-id="${f.id}" data-k="times"></div>
+  <div><span class="lbl">Airline / flight</span><input value="${esc(f.flight)}" placeholder="Iberia 3252" data-f="flight" data-id="${f.id}" data-k="flight"></div><div><span class="lbl">Booking ref</span><input value="${esc(f.ref)}" data-f="flight" data-id="${f.id}" data-k="ref"></div>
+  <div><span class="lbl">Seat</span><input value="${esc(f.seat)}" data-f="flight" data-id="${f.id}" data-k="seat"></div><div><span class="lbl">Loyalty used</span><input value="${esc(f.loyalty)}" placeholder="Iberia Plus" data-f="flight" data-id="${f.id}" data-k="loyalty"></div></div>`
+  :`<div class="mu" style="margin-top:3px">${[f.route,f.times,f.flight].filter(Boolean).map(esc).join(' · ')}</div><div class="mu">${[f.ref&&`Ref <b>${esc(f.ref)}</b>`,f.seat&&`Seat ${esc(f.seat)}`,f.loyalty&&`${esc(f.loyalty)} on booking`].filter(Boolean).join(' · ')}</div>`}</div>`).join('');
+ const h=t.hotel||{};
+ const hotel=ed?`<div class="g2"><div><span class="lbl">Hotel</span><input value="${esc(h.name)}" data-f="hotel" data-k="name"></div><div><span class="lbl">Confirmation</span><input value="${esc(h.conf)}" data-f="hotel" data-k="conf"></div><div><span class="lbl">Check-in</span><input value="${esc(h.checkin)}" placeholder="from 15:00" data-f="hotel" data-k="checkin"></div><div><span class="lbl">Address / link</span><input value="${esc(h.addr)}" data-f="hotel" data-k="addr"></div><div><span class="lbl">Check-in date</span><input type="date" value="${esc(h.inDate)}" data-f="hotel" data-k="inDate"></div><div><span class="lbl">Check-out date</span><input type="date" value="${esc(h.outDate)}" data-f="hotel" data-k="outDate"></div></div><span class="lbl">Hotel loyalty used</span><input value="${esc(h.loyalty)}" data-f="hotel" data-k="loyalty">`
+  :(h.name?`<div class="mu">${[h.name,h.checkin].filter(Boolean).map(esc).join(' · ')}${h.conf?`<br>Confirmation <b>${esc(h.conf)}</b>`:''}${h.addr?`<br>${/^https?:/.test(h.addr)?`<a href="${esc(h.addr)}" target="_blank" rel="noopener">${esc(h.addr)}</a>`:`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.addr)}" target="_blank" rel="noopener">${esc(h.addr)} ↗</a>`}`:''}${h.loyalty?`<br>${esc(h.loyalty)} on booking`:''}</div>`:'<div class="mu">Nothing saved yet.</div>');
+ return `<div class="row" style="margin:4px 0 8px"><button class="btn sm" data-act="back">← Trips</button><button class="btn sm" data-act="toggleedit">${ed?'Done':'Edit'}</button></div>
+ ${vBanners()}
+ ${ed?`<div class="card"><span class="lbl">Name</span><input value="${esc(t.name)}" data-f="trip" data-k="name"><div class="g2"><div><span class="lbl">Start</span><input type="date" value="${esc(t.start)}" data-f="trip" data-k="start"></div><div><span class="lbl">End</span><input type="date" value="${esc(t.end)}" data-f="trip" data-k="end"></div></div><span class="lbl">Route / place</span><input value="${esc(t.route)}" placeholder="MAD ⇄ VIE" data-f="trip" data-k="route"><span class="lbl">Status</span><div><span class="chip ${t.status==='idea'?'':'on'}" data-act="stat" data-v="plan">Planned / booked</span><span class="chip ${t.status==='idea'?'on':''}" data-act="stat" data-v="idea">Idea</span></div><button class="btn sm danger" style="margin-top:10px" data-act="deltrip">Delete trip</button></div>`
+ :`<h1>${esc(t.name||'Untitled trip')}</h1><p class="sub">${esc(range(t))}${t.route?' · '+esc(t.route):''}</p>`}
+ <div class="card"><h3>Flights</h3>${fl||'<div class="mu">No flights yet.</div>'}${ed?'<button class="btn sm" style="margin-top:10px" data-act="addfl">+ Add flight</button>':`<button class="btn sm" style="margin-top:10px" data-act="findfl" data-t="${t.id}">Find flights with Instinct</button>`}</div>
+ ${passesCard(t,ed)}
+ <div class="card"><h3>Hotel</h3>${hotel}</div>
+ ${vDays(t)}
+ <div class="card"><h3>Practical notes</h3>${ed?`<textarea data-f="trip" data-k="notes" placeholder="Parking rules, airport transfer, anything useful">${esc(t.notes)}</textarea>`:(t.notes?`<div style="white-space:pre-wrap" class="mu">${esc(t.notes)}</div>`:'<div class="mu">Nothing yet. Tap Edit.</div>')}</div>
+ <div class="card"><h3>Checklist</h3>${t.checklist.map(c=>`<label class="ck"><input type="checkbox" ${c.d?'checked':''} data-ck="${c.id}"><span class="${c.d?'done':''}" style="flex:1">${esc(c.t)}</span>${ed?`<button class="btn sm danger" data-act="delck" data-i="${c.id}">✕</button>`:''}</label>`).join('')}
+ <div style="display:flex;gap:6px;margin-top:6px"><input id="newck" placeholder="Add item"><button class="btn" data-act="addck">Add</button></div></div>
+ <div class="card"><h3>Restaurants</h3><div class="mu" style="margin-bottom:8px">Your saved places live in Mesa.</div><a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Open Mesa ↗</a></div>
+ <div class="card"><h3>Ask Instinct</h3><textarea id="q" placeholder="What do you need? E.g. hotel options, airport transfer, change a flight"></textarea><button class="btn go wide" style="margin:8px 0 0" data-act="asktrip">Ask Instinct about this trip</button><div class="mu" style="margin-top:6px">Opens WhatsApp with the message ready to send. Booking numbers are not included unless you add them.</div></div>`}
+function vSearch(){const s=S.search;
+ return `<h1>Find flights</h1><p class="sub">Instinct searches, you decide</p>
+ <div class="card"><div class="g2"><div><span class="lbl">From</span><input value="${esc(s.from)}" data-f="search" data-k="from"></div><div><span class="lbl">To</span><input value="${esc(s.to)}" placeholder="VIE" data-f="search" data-k="to"></div>
+ <div><span class="lbl">Out</span><input type="date" value="${esc(s.out)}" data-f="search" data-k="out"></div><div><span class="lbl">Back</span><input type="date" value="${esc(s.back)}" ${s.oneway?'disabled':''} data-f="search" data-k="back"></div></div>
+ <div><span class="chip ${s.oneway?'':'on'}" data-act="rt" data-v="0">Return</span><span class="chip ${s.oneway?'on':''}" data-act="rt" data-v="1">One way</span></div>
+ <div class="g2"><div><span class="lbl">Prefer airline</span><input value="${esc(s.airline)}" placeholder="Iberia" data-f="search" data-k="airline"></div><div><span class="lbl">Passengers</span><input type="number" min="1" value="${esc(s.pax)}" data-f="search" data-k="pax"></div></div>
+ <span class="lbl">Loyalty programme to use</span><select data-f="search" data-k="loyalty"><option value="">None</option>${S.loyalty.map(l=>`<option ${s.loyalty===l.prog?'selected':''}>${esc(l.prog)}</option>`).join('')}</select>${s.loyalty?`<label class="ck"><input type="checkbox" ${s.sendnum?'checked':''} data-f="search" data-k="sendnum"><span style="flex:1">Include the number in the message (it will be visible in the WhatsApp chat)</span></label>`:''}
+ <span class="lbl">Anything else</span><input value="${esc(s.note)}" placeholder="Morning departure, aisle seat…" data-f="search" data-k="note"></div>
+ <button class="btn go wide" data-act="sendsearch">Ask Instinct to search flights</button>
+ <div class="card"><div class="mu">Message that will open in WhatsApp:</div><div class="msg">${esc(searchText())}</div><div class="mu">You send it, and options come back in chat. Nothing is booked or paid from here.</div></div>`}
+function searchText(){const s=S.search;const rt=!s.oneway&&s.back;const parts=[`Find flights ${s.from||'(from?)'} ${rt?'⇄':'→'} ${s.to||'(to?)'}`];
+ parts[0]+=s.out?`, out ${fd(s.out,true)}`:'';if(!s.oneway&&s.back)parts[0]+=`, back ${fd(s.back,true)}`;parts[0]+=s.pax>1?`, ${s.pax} passengers.`:'.';if(!s.oneway&&!s.back)parts.push('Return flight wanted, return date not decided yet.');
+ if(s.airline)parts.push(`Prefer ${s.airline}.`);if(s.loyalty){const l=S.loyalty.find(x=>x.prog===s.loyalty);parts.push(s.sendnum&&l&&l.number?`Loyalty: ${s.loyalty}, number ${l.number}.`:`Loyalty programme: ${s.loyalty}. I will add the number myself when booking.`)}if(s.note)parts.push(s.note.replace(/\.?$/,'.'));parts.push('Show options, don’t book.');return parts.join(' ')}
+function vLoy(){return `<h1>Loyalty numbers</h1><p class="sub">Airlines and hotels, in one list</p>
+ ${S.loyalty.map(l=>`<div class="card"><div class="row"><b>${esc(l.prog)}</b><span><button class="btn sm" data-act="copyl" data-i="${l.id}">Copy</button> <button class="btn sm danger" data-act="dell" data-i="${l.id}">✕</button></span></div><div style="margin-top:4px;font-size:18px;letter-spacing:.5px">${esc(l.number)}</div>${l.note?`<div class="mu">${esc(l.note)}</div>`:''}</div>`).join('')||'<div class="card mu">None yet.</div>'}
+ <div class="card"><h3>Add</h3><div class="g2"><div><span class="lbl">Programme</span><input id="lp" placeholder="Iberia Plus"></div><div><span class="lbl">Number</span><input id="ln"></div></div><span class="lbl">Note</span><input id="lnote" placeholder="e.g. use this one for Iberia flights"><button class="btn go wide" style="margin-top:10px" data-act="addl">Add number</button></div>
+ <div class="mu" style="margin:0 4px">Numbers are saved on this phone and in the backup you copy yourself. A flight search only names the programme, unless you tick the box to include the number. The shared Notion backup leaves numbers out unless you turn that on in Settings.</div>`}
+function vSet(){return `<h1>Settings</h1><p class="sub">Trips</p>
+ <div class="card"><span class="lbl">Instinct's WhatsApp number (already set, only change if it moves)</span><input type="tel" value="${esc(S.settings.instinct)}" data-f="set" data-k="instinct" placeholder="+34…"><span class="lbl">Mesa link</span><input value="${esc(S.settings.mesa)}" data-f="set" data-k="mesa"></div>
+ <div class="card"><b>Shared backup (Notion)</b><div class="mu" style="margin:4px 0 8px">The same shared backup My Day, Racket Rankings and Pocket CRM use. Saved once a day when you open the app. Restore only adds what is missing and never deletes anything.</div>  <span class="lbl" style="font-size:12px;color:var(--mu)">Pocket CRM address</span><input id="sbUrl" value="${esc(localStorage.getItem('sb.url')||'https://contact-capture.matthias-homan.workers.dev')}" autocapitalize="off">  <span class="lbl" style="font-size:12px;color:var(--mu)">Pocket CRM access token</span><input id="sbTok" type="password" value="${esc(localStorage.getItem('sb.token')||'')}" placeholder="same token as in Pocket CRM" autocapitalize="off" autocomplete="off">  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="sbsave">Save</button><button class="btn sm" data-act="sbnow">Back up now</button><button class="btn sm" data-act="sbrestore">Restore</button></div>  <label class="ck" style="margin-top:8px"><input type="checkbox" ${S.settings.bkNum?'checked':''} data-f="set" data-k="bkNum"><span style="flex:1">Include loyalty numbers in the shared Notion backup</span></label><div class="mu" id="sbMsg" style="margin-top:8px"></div><div class="mu" id="sbLine">${esc(sbLine())}</div></div>
+ <div class="card"><h3>Backup</h3><div class="mu" style="margin:4px 0 8px">${S.lastBackup?'Last copied '+new Date(S.lastBackup).toLocaleDateString('en-GB'):'Never backed up.'} Copy it into Notes or send it to yourself. On a new phone, paste it here.</div><button class="btn wide" data-act="copybk">Copy backup</button><textarea id="bk" placeholder="Paste a backup here to restore"></textarea><button class="btn wide" style="margin-top:8px" data-act="restore">Restore from pasted backup</button></div>`}
+/* ---------- actions ---------- */
+/* ---------- passes (kept in IndexedDB on this phone only, never in the backup) ---------- */
+let PS={},PADD=null,PERSIST=null;
+function pdb(){return pdb.p||(pdb.p=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no storage'));const r=indexedDB.open('trips-passes',1);r.onupgradeneeded=()=>{const st=r.result.createObjectStore('passes',{keyPath:'id'});st.createIndex('trip','trip')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function ptx(mode,fn){return pdb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('passes',mode);let out;const rq=fn(tx.objectStore('passes'));if(rq)rq.onsuccess=()=>out=rq.result;tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('aborted'))}))}
+function loadPS(id){return ptx('readonly',st=>st.index('trip').getAll(id)).then(l=>{PS[id]=l.sort((a,b)=>a.added-b.added)}).catch(()=>{PS[id]=[]}).then(()=>{if(S.open===id&&S.tab==='trips'&&!document.querySelector('#app input:focus,#app textarea:focus'))render()})}
+const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const KINDS={board:'Boarding pass',fast:'Fast track',other:'Other'};
+function passesCard(t,ed){
+ const l=PS[t.id];
+ const rows=l===undefined||l===null?'<div class="mu" style="margin-top:8px">Loading…</div>':l.map(p=>`<div class="fl"><div class="row"><b>${esc(p.title)}</b><span class="mu">${esc(p.date?fd(p.date):'')}</span></div><div class="mu">${esc(KINDS[p.kind]||'Pass')} · ${p.mime==='application/pdf'?'PDF':'Image'} · ${fsz(p.size)}</div><button class="btn go wide" style="margin:8px 0 0" data-act="pview" data-i="${p.id}">Show full screen</button>${ed?`<button class="btn sm danger" style="margin-top:8px" data-act="pdel" data-i="${p.id}">Delete from this phone</button>`:''}</div>`).join('');
+ const form=PADD?`<div class="fl"><span class="lbl">Name</span><input id="pname" value="${esc(PADD.title||'')}" placeholder="Fast track · Barcelona (BCN)"><span class="lbl">Type</span><div id="pk">${Object.entries(KINDS).map(([k,v])=>`<span class="chip ${PADD.kind===k?'on':''}" data-act="pkind" data-v="${k}">${v}</span>`).join('')}</div><span class="lbl">Date (optional)</span><input type="date" id="pdate" value="${esc(PADD.date||'')}"><span class="lbl">Image or PDF</span><input type="file" id="pfile" accept="image/*,application/pdf"><div class="mu" id="pmsg" style="margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn go" data-act="psave">Save pass</button><button class="btn" data-act="pcancel">Cancel</button></div></div>`:'';
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ const warn=PERSIST===false||(PERSIST===null&&!standalone)?`<div class="mu" style="margin-top:4px">${standalone?'The phone can still clear saved passes, for example when it runs low on space. Keep the originals.':'Installing Trips on your Home Screen is recommended, but the phone can still clear saved passes. Keep the originals.'}</div>`:'';
+ return `<div class="card"><div class="row"><h3 style="margin:0">Passes</h3><button class="btn sm" data-act="padd">+ Add</button></div>${rows}${form}<div class="mu" style="margin-top:8px">Saved on this phone only, works offline. Not included in any backup.</div>${warn}</div>`}
+let PV=null;
+async function wl(on){try{if(on){if('wakeLock' in navigator){PV.lock=await navigator.wakeLock.request('screen')}}else if(PV&&PV.lock){await PV.lock.release();PV.lock=null}}catch(e){}}
+function pvDraw(){
+ const p=PV.list[PV.i];if(PV.url)URL.revokeObjectURL(PV.url);PV.url=URL.createObjectURL(new Blob([p.data],{type:p.mime}));
+ const pdf=p.mime==='application/pdf';
+ const body=pdf?`<iframe src="${PV.url}" title="${esc(p.title)}"></iframe>`:`<img src="${PV.url}" alt="${esc(p.title)}">`;
+ const wake='wakeLock' in navigator;
+ PV.el.innerHTML=`<div class="hd"><b>${esc(p.title)}</b><button class="btn sm" data-act="pclose">Close</button></div><div class="bd">${body}</div><div class="ft">${pdf?`<a href="${PV.url}" target="_blank" rel="noopener" style="color:#0f766e;font-weight:600">Open the PDF in your phone's viewer</a><br>`:''}${wake?'Screen stays on while this is open.':'Keep your screen on while you scan.'} Turn your screen brightness up.${PV.list.length>1?`<div class="nv"><button class="btn sm" data-act="pnav" data-d="-1" ${PV.i===0?'disabled style="opacity:.35"':''}>← Previous</button><span>${PV.i+1} of ${PV.list.length}</span><button class="btn sm" data-act="pnav" data-d="1" ${PV.i===PV.list.length-1?'disabled style="opacity:.35"':''}>Next →</button></div>`:''}</div>`}
+function pvOpen(list,i){const el=document.createElement('div');el.className='pv';el.id='pv';document.body.appendChild(el);PV={el,list,i,url:null,lock:null};pvDraw();wl(true)}
+function pvClose(){if(!PV)return;wl(false);if(PV.url)URL.revokeObjectURL(PV.url);PV.el.remove();PV=null}
+document.addEventListener('visibilitychange',()=>{if(PV&&document.visibilityState==='visible')wl(true)});
+const A={
+ sbsave:()=>{SB.setup(document.getElementById('sbUrl').value,document.getElementById('sbTok').value);sbMsg(SB.configured()?'Saved. The app now backs itself up once a day.':'Enter the Pocket CRM access token first.',SB.configured());sbRef();},
+ sbnow:async()=>{if(!SB.configured())return sbMsg('Enter the Pocket CRM access token first.',false);sbMsg('Backing up...',true);try{const r=await SB.save(APPID,payload());sbMsg('Backed up'+(r&&r.size_kb?' ('+r.size_kb+' KB)':'')+'.',true);sbRef()}catch(e){sbMsg(e.message,false)}},
+ sbrestore:async()=>{if(!SB.configured())return sbMsg('Enter the Pocket CRM access token first.',false);sbMsg('Loading...',true);let r;try{r=await SB.load(APPID)}catch(e){return sbMsg(e.message,false)}
+  const d=r.object;if(!d||d.app!==APPID||!d.data)return sbMsg('That backup does not contain this app\'s data.',false);if(!confirm('Add the latest backup from Notion to this phone? What is here stays; the backup only fills in what is missing.'))return sbMsg('',true);
+  const n=merge(d.data);save();render();sbMsg('Restored from the backup of '+new Date(r.at||d.saved).toLocaleString('en-GB')+': '+n+'.',true)},
+ padd:()=>{PADD={kind:'board',title:'',date:''};render()},pcancel:()=>{PADD=null;render()},
+ pkind:e=>{PADD.kind=e.dataset.v;document.querySelectorAll('#pk .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===PADD.kind))},
+ psave:async()=>{const f=document.getElementById('pfile').files[0],m=document.getElementById('pmsg'),say=x=>{m.textContent=x};
+  if(!f)return say('Choose an image or PDF first.');
+  const nm=f.name||'',isPdf=f.type==='application/pdf'||/\.pdf$/i.test(nm),isImg=/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|heic|heif)$/i.test(nm);
+  if(/\.pkpass$/i.test(nm))return say('Wallet passes can\'t be opened here. Keep them in Wallet and add a screenshot or the PDF instead.');
+  if(!isPdf&&!isImg)return say('Only images and PDFs can be saved.');
+  if(f.size>25*1048576)return say('That file is over 25 MB.');
+  const title=document.getElementById('pname').value.trim()||nm.replace(/\.[^.]+$/,'')||'Pass';
+  let data;try{data=await f.arrayBuffer()}catch(x){return say('Could not read that file.')}
+  const rec={id:uid(),trip:S.open,kind:PADD.kind,title,date:document.getElementById('pdate').value,mime:isPdf?'application/pdf':(f.type||'image/jpeg'),file:nm,size:f.size,added:Date.now(),data};
+  try{await ptx('readwrite',st=>st.put(rec))}catch(x){return say(x&&x.name==='QuotaExceededError'?'Not enough space on this phone for this file.':'Could not save on this phone.')}
+  try{if(navigator.storage&&navigator.storage.persist){PERSIST=await navigator.storage.persist()}}catch(x){}
+  PADD=null;await loadPS(S.open);render();toast('Saved on this phone')},
+ pview:async e=>{const l=PS[S.open]||[],i=l.findIndex(p=>p.id===e.dataset.i);if(i<0)return;pvOpen(l,i)},
+ pclose:()=>pvClose(),pnav:e=>{PV.i=Math.max(0,Math.min(PV.list.length-1,PV.i+(+e.dataset.d)));pvDraw()},
+ pdel:async e=>{if(!confirm('Delete this pass from this phone? The original file is not kept anywhere else in the app.'))return;try{await ptx('readwrite',st=>st.delete(e.dataset.i))}catch(x){return toast('Could not delete')}await loadPS(S.open);toast('Deleted')},
+ tab:e=>{S.tab=e.dataset.v;save();render();scrollTo(0,0)},filter:e=>{S.filter=e.dataset.v;save();render()},
+ open:e=>{S.open=e.dataset.t;S.edit=null;save();render();scrollTo(0,0)},back:()=>{S.open=null;S.edit=null;render()},
+ newtrip:()=>{const t={id:uid(),name:'',start:'',end:'',route:'',status:'plan',flights:[],hotel:{},notes:'',checklist:[]};S.trips.push(t);S.open=t.id;S.edit=t.id;save();render()},
+ toggleedit:()=>{S.edit=S.edit===S.open?null:S.open;render()},stat:e=>{trip(S.open).status=e.dataset.v;save();render()},
+ deltrip:()=>{const n=(PS[S.open]||[]).length;if(confirm(n?'Delete this trip and its '+n+' saved pass'+(n==1?'':'es')+' from this phone?':'Delete this trip?')){const id=S.open;S.trips=S.trips.filter(t=>t.id!==id);S.open=null;S.edit=null;save();delete PS[id];ptx('readwrite',st=>{const r=st.index('trip').getAllKeys(id);r.addEventListener('success',()=>r.result.forEach(k=>st.delete(k)));return r}).catch(()=>{});render()}},
+ addfl:()=>{const t=trip(S.open);t.flights.push({id:uid(),label:t.flights.length?'Back':'Out',date:t.flights.length?t.end:t.start,route:'',times:'',flight:'',ref:'',seat:'',loyalty:''});save();render()},
+ delfl:e=>{const t=trip(S.open);t.flights=t.flights.filter(f=>f.id!==e.dataset.i);save();render()},
+ addck:()=>{const i=document.getElementById('newck'),v=i.value.trim();if(!v)return;trip(S.open).checklist.push({id:uid(),t:v,d:false});save();render()},
+ delck:e=>{const t=trip(S.open);t.checklist=t.checklist.filter(c=>c.id!==e.dataset.i);save();render()},
+ asktrip:()=>{const t=trip(S.open),q=document.getElementById('q').value.trim(),h=t.hotel||{};
+  ask(`About my trip "${t.name||'trip'}"${t.start?` (${range(t)})`:''}${t.route?`, ${t.route}`:''}${h.name?`, staying at ${h.name}`:''}. ${q||'Can you help with this trip?'}`)},
+ findfl:e=>{const t=trip(e.dataset.t);const f=t.flights[0];S.search.out=t.start||'';S.search.back=t.end||'';if(t.route){const m=t.route.match(/([A-Za-z]{3})\s*[⇄→\-–>]+\s*([A-Za-z]{3})/);if(m){S.search.from=m[1].toUpperCase();S.search.to=m[2].toUpperCase()}}S.tab='search';save();render()},
+ rt:e=>{S.search.oneway=e.dataset.v==='1';save();render()},
+ sendsearch:()=>{const s=S.search;if(!s.from||!s.to||!s.out){toast('Add from, to and the out date first');return}ask(searchText())},
+ addl:()=>{const p=document.getElementById('lp').value.trim(),n=document.getElementById('ln').value.trim();if(!p||!n)return toast('Programme and number needed');S.loyalty.push({id:uid(),prog:p,number:n,note:document.getElementById('lnote').value.trim()});save();render()},
+ dell:e=>{if(confirm('Remove this number?')){S.loyalty=S.loyalty.filter(l=>l.id!==e.dataset.i);save();render()}},
+ copyl:async e=>{const l=S.loyalty.find(x=>x.id===e.dataset.i);try{await navigator.clipboard.writeText(l.number);toast('Copied')}catch(x){toast('Could not copy')}},
+ copybk:async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);S.lastBackup=Date.now();save();toast('Backup copied');render()}catch(e){const ta=document.getElementById('bk');ta.value=t;ta.select();toast('Select all and copy')}},
+ restore:()=>{try{const d=JSON.parse(document.getElementById('bk').value);if(d.v!==1||!Array.isArray(d.trips))throw 0;if(!confirm('Replace everything on this phone with the backup?'))return;S=d;save();render();toast('Restored')}catch(e){toast('That is not a valid backup')}}
+};
+/* ---------- Instinct inbox, Mesa and calendar copies ---------- */
+const FD=()=>{S.feed=S.feed||{};const F=S.feed;F.added=F.added||[];F.review=F.review||[];F.no=F.no||{};F.yes=F.yes||{};F.seen=F.seen||{};return F};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const inRange=(t,d)=>!!(t.start&&d&&d>=t.start&&d<=(t.end||t.start));
+const hhmm=t=>String(t||'').slice(0,5);
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<2?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const stampTxt=iso=>{const d=new Date(iso);return isNaN(d)?'unknown time':d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const bkey=b=>{const it=b.type==='flight'?b.flight:b.hotel,ref=b.type==='flight'?it.ref:it.conf;
+ return ref?norm([b.provider,b.type,ref].concat(b.type==='flight'?[it.flight,it.date]:[]).join('|')):norm(b.key)};
+const bdates=b=>b.type==='flight'?[b.flight.date]:[b.hotel.inDate,b.hotel.outDate];
+function findItem(lk,type){for(const t of S.trips){if(type==='flight'){const f=t.flights.find(x=>x.key===lk);if(f)return{t,f}}else if(t.hotel&&t.hotel.key===lk)return{t,f:t.hotel}}return null}
+function matchTrips(b){const ds=bdates(b).filter(Boolean),tr=b.trip||{};
+ let c=S.trips.filter(t=>t.status!=='idea'&&t.start&&(ds.some(d=>inRange(t,d))||(tr.start&&tr.start<=(t.end||t.start)&&(tr.end||tr.start)>=t.start)));
+ if(c.length>1&&tr.name){const n=c.filter(t=>norm(t.name)===norm(tr.name));if(n.length===1)c=n}
+ return c}
+const FIELDS={flight:['date','route','times','flight','seat'],hotel:['name','conf','checkin','addr','inDate','outDate']};
+function changed(b,old){const it=b.type==='flight'?b.flight:b.hotel,out=[];for(const k of FIELDS[b.type]){if(it[k]&&it[k]!==old[k])out.push(`${k==='inDate'?'check-in date':k==='outDate'?'check-out date':k==='conf'?'confirmation':k}: ${old[k]||'(empty)'} → ${it[k]}`)}return out.join('; ')}
+function logAdd(t,kind,itemId,text){FD().added.push({id:uid(),tripId:t.id,kind,itemId,text,at:Date.now()})}
+function newTripFor(b){const tr=b.trip||{},ds=bdates(b).filter(Boolean).sort();const t={id:uid(),name:tr.name||(b.type==='hotel'?b.hotel.name:'New trip'),start:tr.start||ds[0]||'',end:tr.end||ds[ds.length-1]||'',route:tr.destination||'',status:'plan',flights:[],hotel:{},notes:'',checklist:[]};S.trips.push(t);FD().added.push({id:uid(),tripId:t.id,kind:'trip',itemId:t.id,text:`New trip "${t.name}" created`,at:Date.now()});return t}
+function putItem(t,b){const lk=bkey(b),F=FD();
+ if(b.type==='flight'){const x=b.flight,f={id:uid(),label:x.label||(t.flights.length?'Back':'Out'),date:x.date,route:x.route,times:x.times,flight:x.flight,ref:x.ref,seat:x.seat,loyalty:'',key:lk};t.flights.push(f);logAdd(t,'flight',f.id,`${b.summary||'Flight '+x.route} added to "${t.name||'trip'}"`)}
+ else{const x=b.hotel;t.hotel={name:x.name,conf:x.conf,checkin:x.checkin,addr:x.addr,loyalty:'',inDate:x.inDate,outDate:x.outDate,key:lk};logAdd(t,'hotel',lk,`${b.summary||x.name} added to "${t.name||'trip'}"`)}
+ if(!t.start){const ds=bdates(b).filter(Boolean).sort();t.start=(b.trip&&b.trip.start)||ds[0]||'';t.end=t.end||(b.trip&&b.trip.end)||ds[ds.length-1]||''}}
+function review(b,kind,text,choices,tripId){FD().review.push({id:uid(),kind,text,choices,b,tripId:tripId||''})}
+function applyOne(b){const lk=bkey(b),label=b.summary||(b.type==='flight'?'Flight':'Hotel'),at=findItem(lk,b.type),who=b.provider||'The provider';
+ if(b.op==='cancel'){if(at)review(b,'cancel',`${who} says this booking is cancelled: ${label}. Remove it from "${at.t.name||'the trip'}"?`,[{k:'remove',l:'Remove it'},{k:'keep',l:'Keep it'}],at.t.id);return}
+ if(at){const d=changed(b,at.f);if(d)review(b,'change',`${label} changed (${d}).`,[{k:'update',l:'Use the new details'},{k:'keep',l:'Keep what I have'}],at.t.id);return}
+ const c=matchTrips(b);
+ if(c.length>1){review(b,'which',`${label}: which trip is this for?`,c.map(t=>({k:'trip:'+t.id,l:t.name||'Trip'})).concat([{k:'new',l:'A new trip'},{k:'skip',l:'Skip'}]));return}
+ if(!c.length){if(bdates(b).some(Boolean)||(b.trip&&b.trip.start)){putItem(newTripFor(b),b)}else review(b,'unclear',`${label}: no dates or trip found. Which trip is it for?`,S.trips.filter(t=>t.status!=='idea').map(t=>({k:'trip:'+t.id,l:t.name||'Trip'})).concat([{k:'skip',l:'Skip'}]));return}
+ const t=c[0];
+ if(b.type==='hotel'&&t.hotel&&t.hotel.name&&t.hotel.key!==lk){review(b,'secondhotel',`${label} is a second hotel for "${t.name||'this trip'}", which already has ${t.hotel.name}. Trips holds one hotel per trip.`,[{k:'replace',l:'Replace '+t.hotel.name},{k:'note',l:'Put it in the notes'},{k:'skip',l:'Keep current'}],t.id);return}
+ putItem(t,b)}
+function resolveReview(id,k){const F=FD(),r=F.review.find(x=>x.id===id);if(!r)return;const b=r.b,lk=bkey(b);
+ F.review=F.review.filter(x=>x.id!==id);
+ if(k==='keep'||k==='skip'){}
+ else if(k==='update'){const at=findItem(lk,b.type);if(at){const it=b.type==='flight'?b.flight:b.hotel;for(const f of FIELDS[b.type])if(it[f])at.f[f]=it[f]}}
+ else if(k==='remove'){const at=findItem(lk,b.type);if(at){if(b.type==='flight')at.t.flights=at.t.flights.filter(x=>x!==at.f);else at.t.hotel={}}}
+ else if(k==='new'){putItem(newTripFor(b),b)}
+ else if(k==='replace'){const t=trip(r.tripId);if(t){const old=t.hotel||{};putItem(t,b);t.hotel.loyalty=old.loyalty||''}}
+ else if(k==='note'){const t=trip(r.tripId),x=b.hotel;if(t)t.notes=((t.notes?t.notes+'\n':'')+`Other hotel: ${x.name}${x.conf?' (conf. '+x.conf+')':''}${x.inDate?', '+x.inDate+(x.outDate?' to '+x.outDate:''):''}`)}
+ else if(k.startsWith('trip:')){const t=trip(k.slice(5));if(t)putItem(t,b)}
+ save();render()}
+let FEEDBUSY=false;
+async function feedRun(force){const F=FD();if(FEEDBUSY||!SB.configured()||!navigator.onLine)return;if(!force&&F.tryAt&&Date.now()-F.tryAt<60000)return;FEEDBUSY=true;F.tryAt=Date.now();
+ try{let d;try{d=await SB.call('/trips/feed')}catch(e){F.err=e.message;save();return}
+  const ids=[];for(const b of d.bookings||[]){ids.push(b.id);if(F.seen[b.id])continue;try{applyOne(b)}catch(e){review(b,'unclear',`${b.summary||'A booking'} could not be read by this app. Ask Instinct.`,[{k:'skip',l:'Dismiss'}])}F.seen[b.id]=Date.now()}
+  const sk=Object.keys(F.seen);if(sk.length>300)sk.sort((a,b)=>F.seen[a]-F.seen[b]).slice(0,sk.length-300).forEach(k=>delete F.seen[k]);
+  if(d.calendar&&d.calendar.at)F.cal={at:d.calendar.at,items:d.calendar.items||[]};
+  F.err='';F.okAt=Date.now();save();
+  if(ids.length){try{for(let i=0;i<ids.length;i+=50)await SB.call('/trips/ack',{method:'POST',body:JSON.stringify({ids:ids.slice(i,i+50)})})}catch(e){}}
+  try{const r=await SB.load('mesabookings'),o=r.object;if(o&&o.app==='mesabookings'&&o.data&&Array.isArray(o.data.bookings)){F.mesa={at:r.at||o.saved||'',items:o.data.bookings};F.mesaErr=''}else F.mesaErr='Mesa has not published its bookings yet.'}catch(e){F.mesaErr=/no backup|not found|404/i.test(e.message)?'Mesa has not published its bookings yet.':e.message}
+  save()}finally{FEEDBUSY=false;if(!document.querySelector('#app input:focus,#app textarea:focus'))render()}}
+/* views */
+function vBanners(){const F=FD();let h='';
+ for(const a of F.added)h+=`<div class="ins"><b>Added by Instinct</b> · ${ago(a.at)}<div style="margin-top:4px">${esc(a.text)}</div><div class="b2"><button class="btn sm" data-act="addundo" data-i="${a.id}">Undo</button><button class="btn sm go" data-act="addok" data-i="${a.id}">OK</button></div></div>`;
+ for(const r of F.review)h+=`<div class="ins w"><b>Needs your OK</b><div style="margin-top:4px">${esc(r.text)}</div><div class="b2" style="flex-wrap:wrap">${r.choices.map(c=>`<button class="btn sm" data-act="rv" data-i="${r.id}" data-k="${esc(c.k)}">${esc(c.l)}</button>`).join('')}</div></div>`;
+ return h}
+const tripPlace=t=>norm([t.name,t.route,(t.hotel||{}).addr,(t.hotel||{}).name].join(' '));
+function mesaRows(t,day){const F=FD();if(!F.mesa)return{ok:[],maybe:[]};const ok=[],maybe=[];
+ for(const b of F.mesa.items){if(b.date!==day||b.status==='cancelled')continue;const k=t.id+':'+b.id;if(F.no[b.id]&&!F.yes[k])continue;
+  const city=norm(b.city);if(F.yes[k]||(city&&tripPlace(t).includes(city)))ok.push(b);else maybe.push(b)}
+ return{ok,maybe}}
+function calRows(t,day,dups){const F=FD();if(!F.cal)return[];return F.cal.items.filter(it=>{const s=it.start.slice(0,10),e=(it.end||it.start).slice(0,10);return it.allDay?(day>=s&&day<(e>s?e:addD(s,1))):s===day}).filter(it=>!dups(it))}
+function dupOf(t){const ns=x=>norm(x).replace(/\s+/g,'');const codes=[],names=[],refs=[];
+ for(const f of t.flights){if(f.flight)codes.push(ns(f.flight));if(f.ref)refs.push(ns(f.ref));const m=(f.route||'').match(/([A-Za-z]{3})\W+([A-Za-z]{3})/);if(m)codes.push([m[1].toLowerCase(),m[2].toLowerCase()])}
+ const h=t.hotel||{};if(h.name)names.push(ns(h.name));if(h.conf)refs.push(ns(h.conf));
+ const F=FD();if(F.mesa)for(const b of F.mesa.items)if(b.name)names.push(ns(b.name));
+ return it=>{const x=ns(it.title);return codes.some(c=>Array.isArray(c)?(x.includes(c[0])&&x.includes(c[1])):x.includes(c))||names.some(n=>n.length>3&&(x.includes(n)||n.includes(x)&&x.length>3))||refs.some(r=>r.length>3&&x.includes(r))}}
+function vDays(t){
+ const F=FD();let h=`<div class="card"><div class="row"><h3>Days</h3><button class="btn sm" data-act="addsheet">+ Add to trip</button></div>`;
+ if(!t.start)return h+'<div class="mu">Add the trip dates to see the days.</div></div>';
+ const end=t.end||t.start,dups=dupOf(t),hh=t.hotel||{};let d=t.start,n=0;
+ while(d<=end&&n<31){const rows=[];
+  for(const f of t.flights.filter(f=>f.date===d))rows.push(`<div class="it"><span class="tag">Flight</span>${esc([f.route,f.times,f.flight].filter(Boolean).join(' · '))}</div>`);
+  if(hh.name&&hh.inDate===d)rows.push(`<div class="it"><span class="tag">Hotel</span>Check-in, ${esc(hh.name)}${hh.checkin?' · '+esc(hh.checkin):''}</div>`);
+  if(hh.name&&hh.outDate===d)rows.push(`<div class="it"><span class="tag">Hotel</span>Check-out, ${esc(hh.name)}</div>`);
+  const m=mesaRows(t,d);
+  for(const b of m.ok){const hr=+hhmm(b.time).slice(0,2);rows.push(`<div class="it"><span class="tag g">${hr<11?'Breakfast':hr<16?'Lunch':'Dinner'}</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.party?', '+esc(b.party)+' people':''}${b.status&&b.status!=='booked'?' ('+esc(b.status)+')':''}<a href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Mesa ↗</a></div>`)}
+  const cr=calRows(t,d,dups).map(it=>`<div class="it cl"><span class="tag g">Calendar</span>${esc(it.allDay?'':it.start.slice(11,16)+' ')}${esc(it.title)}</div>`);
+  const mb=m.maybe.map(b=>`<div class="it"><span class="tag w">Maybe</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.city?' ('+esc(b.city)+')':''}<span style="margin-left:auto;white-space:nowrap"><button class="btn sm" data-act="mayyes" data-t="${t.id}" data-i="${esc(b.id)}">For this trip</button> <button class="btn sm" data-act="mayno" data-i="${esc(b.id)}">Not this trip</button></span></div>`);
+  h+=`<div class="dy"><div class="dd">${esc(fd(d))}</div>${rows.join('')||(cr.length||mb.length?'':'<div class="mu">Nothing planned yet.</div>')}${mb.join('')}${cr.join('')}</div>`;d=addD(d,1);n++}
+ const st=[];
+ st.push(F.mesa?`Restaurants come from your Mesa bookings. Mesa updated ${esc(stampTxt(F.mesa.at))}.`:`Restaurants: ${esc(F.mesaErr||'no Mesa bookings have arrived yet')}.`);
+ if(F.cal){const old=Date.now()-new Date(F.cal.at)>36*36e5;st.push(`Grey rows are copied from your Google Calendar, kept apart from the trip. Copied ${esc(stampTxt(F.cal.at))}${old?'. This copy is old, so it may be out of date':''}.`)}else st.push('No Google Calendar copy yet.');
+ if(F.err)st.push(`<span style="color:#c0392b">Instinct updates could not be fetched: ${esc(F.err)}</span>`);else if(F.okAt)st.push(`Instinct updates checked ${esc(ago(F.okAt))}.`);
+ return h+`<div class="mu" style="margin-top:6px">${st.join('<br>')}</div></div>`}
+function vSheet(){const t=trip(S.open);
+ return `<div id="sheet" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 14px 24px"><h3>Add to this trip</h3><div class="mu" style="margin-bottom:8px">Flight or hotel confirmation: send the screenshot, PDF or forwarded email to Instinct. Once Instinct has added it, the details arrive when you next open Trips.</div><button class="btn go wide" data-act="sheetsend">Send a confirmation to Instinct</button><div class="mu" style="margin:-4px 0 10px">Opens WhatsApp. Attach the confirmation there. Leave out any booking PIN, it is not needed.</div><button class="btn wide" data-act="sheethand">Add by hand (dinner, event, other)</button><button class="btn wide" style="margin:0" data-act="sheetx">Cancel</button></div></div>`}
+let SHEET=false;
+Object.assign(A,{
+ addsheet:()=>{SHEET=true;render()},sheetx:()=>{SHEET=false;render()},
+ sheetsend:()=>{const t=trip(S.open);SHEET=false;render();ask(`Please add this booking to my trip "${(t&&t.name)||'trip'}"${t&&t.start?` (${range(t)})`:''} in Trips. The confirmation is attached.`)},
+ sheethand:()=>{SHEET=false;S.edit=S.open;render()},
+ addok:e=>{const F=FD();F.added=F.added.filter(a=>a.id!==e.dataset.i);save();render()},
+ addundo:e=>{const F=FD(),a=F.added.find(x=>x.id===e.dataset.i);if(!a)return;const t=trip(a.tripId);
+  if(t){if(a.kind==='flight')t.flights=t.flights.filter(f=>f.id!==a.itemId);else if(a.kind==='hotel'){if(t.hotel&&t.hotel.key===a.itemId)t.hotel={}}else if(a.kind==='trip'){S.trips=S.trips.filter(x=>x.id!==a.tripId);F.added=F.added.filter(x=>x.tripId!==a.tripId);if(S.open===a.tripId)S.open=null}}
+  F.added=F.added.filter(x=>x.id!==a.id);save();render();toast('Removed from Trips. The original stays with Instinct.')},
+ rv:e=>resolveReview(e.dataset.i,e.dataset.k),
+ mayyes:e=>{FD().yes[e.dataset.t+':'+e.dataset.i]=1;save();render()},
+ mayno:e=>{FD().no[e.dataset.i]=1;save();render()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)feedRun()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.ck){const c=trip(S.open).checklist.find(x=>x.id===d.ck);c.d=t.checked;save();render()}
+ else if(d.f){const k=d.k,v=t.type==='checkbox'?t.checked:t.value;if(d.f==='trip'){trip(S.open)[k]=v;if(k==='start'||k==='end')render()}else if(d.f==='flight')trip(S.open).flights.find(f=>f.id===d.id)[k]=v;else if(d.f==='hotel'){const tr=trip(S.open);(tr.hotel=tr.hotel||{})[k]=v}else if(d.f==='search'){S.search[k]=v;render()}else if(d.f==='set')S.settings[k]=t.type==='checkbox'?v:v.trim();save()}});
+SB.auto(APPID,()=>payload().data?payload():null);render();feedRun(true);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
