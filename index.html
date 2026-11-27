@@ -238,12 +238,17 @@ function resolveReview(id,k){const F=FD(),r=F.review.find(x=>x.id===id);if(!r)re
  else if(k==='note'){const t=trip(r.tripId),x=b.hotel;if(t)t.notes=((t.notes?t.notes+'\n':'')+`Other hotel: ${x.name}${x.conf?' (conf. '+x.conf+')':''}${x.inDate?', '+x.inDate+(x.outDate?' to '+x.outDate:''):''}`)}
  else if(k.startsWith('trip:')){const t=trip(k.slice(5));if(t)putItem(t,b)}
  save();render()}
+function calApply(F,c){if(!c)return;
+ if(c.error){F.calWarn='error';return}
+ if(!c.at)return;
+ if(c.stale){if(!F.cal||F.cal.at<c.at)F.cal={at:c.at,items:c.items||[]};F.calWarn='stale';return}
+ F.cal={at:c.at,items:c.items||[]};F.calWarn=''}
 let FEEDBUSY=false;
 async function feedRun(force){const F=FD();if(FEEDBUSY||!SB.configured()||!navigator.onLine)return;if(!force&&F.tryAt&&Date.now()-F.tryAt<60000)return;FEEDBUSY=true;F.tryAt=Date.now();
- try{let d;try{d=await SB.call('/trips/feed')}catch(e){F.err=e.message;save();return}
+ try{let d;try{d=await SB.call('/trips/feed')}catch(e){F.err=e.message;if(F.cal)F.calWarn='error';save();return}
   const ids=[];for(const b of d.bookings||[]){ids.push(b.id);if(F.seen[b.id])continue;try{applyOne(b)}catch(e){review(b,'unclear',`${b.summary||'A booking'} could not be read by this app. Ask Instinct.`,[{k:'skip',l:'Dismiss'}])}F.seen[b.id]=Date.now()}
   const sk=Object.keys(F.seen);if(sk.length>300)sk.sort((a,b)=>F.seen[a]-F.seen[b]).slice(0,sk.length-300).forEach(k=>delete F.seen[k]);
-  if(d.calendar&&d.calendar.at)F.cal={at:d.calendar.at,items:d.calendar.items||[]};
+  calApply(F,d.calendar);
   F.err='';F.okAt=Date.now();save();
   if(ids.length){try{for(let i=0;i<ids.length;i+=50)await SB.call('/trips/ack',{method:'POST',body:JSON.stringify({ids:ids.slice(i,i+50)})})}catch(e){}}
   try{const r=await SB.load('mesabookings'),o=r.object;if(o&&o.app==='mesabookings'&&o.data&&Array.isArray(o.data.bookings)){F.mesa={at:r.at||o.saved||'',items:o.data.bookings};F.mesaErr=''}else F.mesaErr='Mesa has not published its bookings yet.'}catch(e){F.mesaErr=/no backup|not found|404/i.test(e.message)?'Mesa has not published its bookings yet.':e.message}
@@ -281,7 +286,7 @@ function vDays(t){
   h+=`<div class="dy"><div class="dd">${esc(fd(d))}</div>${rows.join('')||(cr.length||mb.length?'':'<div class="mu">Nothing planned yet.</div>')}${mb.join('')}${cr.join('')}</div>`;d=addD(d,1);n++}
  const st=[];
  st.push(F.mesa?`Restaurants come from your Mesa bookings. Mesa updated ${esc(stampTxt(F.mesa.at))}.`:`Restaurants: ${esc((F.mesaErr||'no Mesa bookings have arrived yet').replace(/\.$/,''))}.`);
- if(F.cal){const old=Date.now()-new Date(F.cal.at)>36*36e5;st.push(`Grey rows are copied from your Google Calendar, kept apart from the trip. Copied ${esc(stampTxt(F.cal.at))}${old?'. This copy is old, so it may be out of date':''}.`)}else st.push('No Google Calendar copy yet.');
+ if(F.cal){const old=Date.now()-new Date(F.cal.at)>36*36e5;st.push(`Grey rows are copied from your Google Calendar, kept apart from the trip. Copied ${esc(stampTxt(F.cal.at))}${F.calWarn?'. The last check could not get a complete, current copy, so this may be out of date':old?'. This copy is old, so it may be out of date':''}.`)}else st.push('No Google Calendar copy yet.');
  if(F.err)st.push(`<span style="color:#c0392b">Instinct updates could not be fetched: ${esc(F.err)}</span>`);else if(F.okAt)st.push(`Instinct updates checked ${esc(ago(F.okAt))}.`);
  return h+`<div class="mu" style="margin-top:6px">${st.join('<br>')}</div></div>`}
 function vSheet(){const t=trip(S.open);
