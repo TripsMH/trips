@@ -70,8 +70,30 @@ const SB=(()=>{const DEF='https://contact-capture.matthias-homan.workers.dev',K=
  return api})();
 function sbMsg(m,ok){const e=document.getElementById('sbMsg');if(e){e.textContent=m;e.style.color=ok?'var(--ac)':'#c0392b'}}
 function sbRef(){const e=document.getElementById('sbLine');if(e)e.textContent=sbLine()}
-function sbLine(){return SB.configured()?(SB.lastOk()?'Last Notion backup '+new Date(SB.lastOk()).toLocaleString('en-GB')+'.':'Token saved, no Notion backup from this phone yet.'):'Not connected yet. The token is the same one Pocket CRM uses.'}
+function sbLine(){return TB.g('sb.blocked.trips')?BLOCKMSG:SB.configured()?(SB.lastOk()?'Last Notion backup '+new Date(SB.lastOk()).toLocaleString('en-GB')+'.':'Token saved, no Notion backup from this phone yet.'):'Not connected yet. The token is the same one Pocket CRM uses.'}
 const APPID='trips';
+
+/* ---- backup guard: never replace a shared backup this device has not seen ---- */
+const TB={g:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},s:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const BLOCKMSG='The shared backup has newer trips than this device. Nothing was overwritten. Use Restore to add them first.';
+async function tripsBackup(){
+ const p=payload();if(!p.data)return{s:'empty'};
+ let r=null;
+ try{r=await SB.load(APPID)}catch(e){if(!/no backup of that app/i.test(e.message||''))return{s:'unreachable',m:e.message}}
+ if(r){const o=r.object;
+  if(!o||o.app!==APPID)return{s:'blocked'};
+  if(o.data){const sid=o.saved||'',base=TB.g('sb.base.trips');
+   if(sid&&sid!==base&&sid!==TB.g('sb.pend.trips')){
+    const seedOk=!base&&(o.data.trips||[]).every(t=>S.trips.some(x=>x.id===t.id))&&(o.data.loyalty||[]).every(l=>S.loyalty.some(x=>x.id===l.id));
+    if(!seedOk){TB.s('sb.blocked.trips',String(Date.now()));return{s:'blocked'}}}}}
+ TB.s('sb.pend.trips',p.saved);
+ const res=await SB.save(APPID,p);
+ TB.s('sb.base.trips',p.saved);TB.s('sb.pend.trips','');TB.s('sb.blocked.trips','');
+ return{s:'saved',r:res}}
+async function tripsAuto(){
+ if(!SB.configured()||!navigator.onLine)return;
+ if(Date.now()-(Number(TB.g('sb.autoAt'))||0)<20*3600*1000)return;
+ try{const x=await tripsBackup();if(x.s==='saved')TB.s('sb.autoAt',String(Date.now()));if(x.s==='blocked')render()}catch(e){}}
 const payload=()=>{const inc=!!S.settings.bkNum;return{v:1,app:APPID,saved:new Date().toISOString(),data:S.trips.length||S.loyalty.length?JSON.parse(JSON.stringify({trips:S.trips,loyalty:S.loyalty.map(l=>inc?l:{...l,number:''})})):null}};
 function merge(d){let a=0,b=0;const has=(l,id)=>l.some(x=>x.id===id);
  for(const t of d.trips||[])if(!has(S.trips,t.id)){S.trips.push(t);a++}
@@ -180,10 +202,10 @@ function pvClose(){if(!PV)return;wl(false);if(PV.url)URL.revokeObjectURL(PV.url)
 document.addEventListener('visibilitychange',()=>{if(PV&&document.visibilityState==='visible')wl(true)});
 const A={
  sbsave:()=>{SB.setup(document.getElementById('sbUrl').value,document.getElementById('sbTok').value);sbMsg(SB.configured()?'Saved. The app now backs itself up once a day.':'Enter the Pocket CRM access token first.',SB.configured());sbRef();},
- sbnow:async()=>{if(!SB.configured())return sbMsg('Enter the Pocket CRM access token first.',false);sbMsg('Backing up...',true);try{const r=await SB.save(APPID,payload());sbMsg('Backed up'+(r&&r.size_kb?' ('+r.size_kb+' KB)':'')+'.',true);sbRef()}catch(e){sbMsg(e.message,false)}},
+ sbnow:async()=>{if(!SB.configured())return sbMsg('Enter the Pocket CRM access token first.',false);sbMsg('Checking the shared backup...',true);try{const x=await tripsBackup();if(x.s==='blocked'){sbMsg(BLOCKMSG,false);sbRef();render();return}if(x.s==='empty')return sbMsg('Nothing to back up yet.',false);if(x.s==='unreachable')return sbMsg("Couldn't check the shared backup, nothing was changed. "+(x.m||''),false);const r=x.r;sbMsg('Backed up'+(r&&r.size_kb?' ('+r.size_kb+' KB)':'')+'.',true);sbRef()}catch(e){sbMsg(e.message,false)}},
  sbrestore:async()=>{if(!SB.configured())return sbMsg('Enter the Pocket CRM access token first.',false);sbMsg('Loading...',true);let r;try{r=await SB.load(APPID)}catch(e){return sbMsg(e.message,false)}
-  const d=r.object;if(!d||d.app!==APPID||!d.data)return sbMsg('That backup does not contain this app\'s data.',false);if(!confirm('Add the latest backup from Notion to this phone? What is here stays; the backup only fills in what is missing.'))return sbMsg('',true);
-  const n=merge(d.data);save();render();sbMsg('Restored from the backup of '+new Date(r.at||d.saved).toLocaleString('en-GB')+': '+n+'.',true)},
+  const d=r.object;if(!d||d.app!==APPID||!d.data)return sbMsg('That backup does not contain this app\'s data.',false);if(!confirm('Add the latest backup from Notion to this phone? What is here stays; the backup only fills in what is missing. Trips you deleted here come back if they are still in the backup.'))return sbMsg('',true);
+  const n=merge(d.data);save();if(d.saved){TB.s('sb.base.trips',d.saved);TB.s('sb.blocked.trips','')}render();sbMsg('Restored from the backup of '+new Date(r.at||d.saved).toLocaleString('en-GB')+': '+n+'.',true)},
  sadd:()=>{SED=S.open;SDRAFT=JSON.parse(JSON.stringify(trip(S.open).hotel||{}));render()},ssave:()=>{const t=trip(S.open);if(t&&SDRAFT)t.hotel=SDRAFT;SED=null;SDRAFT=null;save();render()},scancel:()=>{SED=null;SDRAFT=null;render()},padd:()=>{PADD={kind:'board',title:'',date:''};render()},pcancel:()=>{PADD=null;render()},
  pkind:e=>{PADD.kind=e.dataset.v;document.querySelectorAll('#pk .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===PADD.kind))},
  psave:async()=>{const f=document.getElementById('pfile').files[0],m=document.getElementById('pmsg'),say=x=>{m.textContent=x};
@@ -305,6 +327,7 @@ async function feedRun(force){const F=FD();if(FEEDBUSY||!SB.configured()||!navig
   save()}finally{FEEDBUSY=false;if(!document.querySelector('#app input:focus,#app textarea:focus'))render()}}
 /* views */
 function vBanners(){const F=FD();let h='';
+ if(TB.g('sb.blocked.trips'))h+=`<div class="ins w"><b>Backup not updated</b><div style="margin-top:4px">${esc(BLOCKMSG)}</div></div>`;
  const pm=Object.values(F.planMiss||{});if(pm.length)h+=`<div class="ins w"><b>Not matched to a trip</b><div style="margin-top:4px">Instinct sent ${pm.length} plan item${pm.length==1?'':'s'} (${esc(pm.slice(0,3).join(', '))}) but no single trip matched. Check the trip name and dates, then refresh.</div></div>`;
  for(const a of F.added)h+=`<div class="ins"><b>Added by Instinct</b> · ${ago(a.at)}<div style="margin-top:4px">${esc(a.text)}</div><div class="b2"><button class="btn sm" data-act="addundo" data-i="${a.id}">Undo</button><button class="btn sm go" data-act="addok" data-i="${a.id}">OK</button></div></div>`;
  for(const r of F.review)h+=`<div class="ins w"><b>Needs your OK</b><div style="margin-top:4px">${esc(r.text)}</div><div class="b2" style="flex-wrap:wrap">${r.choices.map(c=>`<button class="btn sm" data-act="rv" data-i="${r.id}" data-k="${esc(c.k)}">${esc(c.l)}</button>`).join('')}</div></div>`;
@@ -375,6 +398,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.ck){const c=trip(S.open).checklist.find(x=>x.id===d.ck);c.d=t.checked;save();render()}
  else if(d.f){const k=d.k,v=t.type==='checkbox'?t.checked:t.value;if(d.f==='trip'){trip(S.open)[k]=v;if(k==='start'||k==='end')render()}else if(d.f==='flight')trip(S.open).flights.find(f=>f.id===d.id)[k]=v;else if(d.f==='hotel'){if(SED===S.open&&SDRAFT&&S.edit!==S.open){SDRAFT[k]=v;return}const tr=trip(S.open);(tr.hotel=tr.hotel||{})[k]=v}else if(d.f==='search'){S.search[k]=v;render()}else if(d.f==='set')S.settings[k]=t.type==='checkbox'?v:v.trim();save()}});
-SB.auto(APPID,()=>payload().data?payload():null);render();feedRun(true);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();tripsAuto();feedRun(true);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
 
