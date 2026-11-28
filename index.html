@@ -26,6 +26,10 @@ h3{margin:0 0 6px;font-size:16px}.fl{border-top:1px solid var(--line);padding-to
 .pv .bd img{max-width:100%;max-height:100%;object-fit:contain}.pv .bd iframe{width:100%;height:100%;border:0}.pv .ft{text-align:center;color:#5b6b7a;font-size:13px}
 .pv .nv{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.pv .btn{background:#fff;color:#1c2733;border-color:#e3e8ee}
 .ins{background:var(--ac2);border:1px solid var(--ac);border-radius:16px;padding:12px 14px;margin-bottom:10px}.ins b{color:var(--ac)}.ins .b2{display:flex;gap:8px;margin-top:8px}.ins.w{background:var(--wbg);border-color:var(--warn)}.ins.w b{color:var(--warn)}.dy{border-top:1px solid var(--line);padding:8px 0}.dy .dd{font-weight:700;margin-bottom:3px}.it{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:14px;flex-wrap:wrap}.it .tag{min-width:62px;text-align:center}.it a{margin-left:auto;font-size:12px;color:var(--ac);white-space:nowrap}.it.cl{color:var(--mu)}
+
+.pg{display:none}
+@media print{body>*{display:none!important}body>.pg{display:block!important;background:#fff;color:#000;padding:16px;font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}.pg h1{font-size:22px}.pg h2{font-size:16px;margin:14px 0 4px}.pg p{white-space:pre-wrap;margin:0}}
+.card b a{color:var(--ink);text-decoration:none}.st{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;font-weight:600;background:var(--chip);color:var(--mu);white-space:nowrap}.st.ok{background:var(--ac2);color:var(--ac)}.st.w{background:var(--wbg);color:var(--warn)}
 </style></head><body><div id="app"></div><div id="toast"></div><div class="nav" id="nav"></div>
 <script>
 const KEY='trips.v1';const uid=()=>Math.random().toString(36).slice(2,10);
@@ -39,6 +43,12 @@ const fd=(s,y)=>s?pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric
 const days=s=>Math.round((pd(s)-today())/864e5);
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 const trip=id=>S.trips.find(t=>t.id===id);
+const MODES=[['flight','Flight'],['car','Car'],['train','Train'],['other','Other']];
+const MODE_TAG={car:'By car',train:'By train',other:'Other transport'};
+const nonFlight=t=>!!t.mode&&t.mode!=='flight';
+const ST={idea:['Idea',''],trying:['Trying to book','w'],booked:['Booked','ok'],failed:['Couldn\'t book','w'],needsok:['Needs your OK','w'],cancelled:['Cancelled','']};
+const itemsOf=(t,ty)=>(t.items||[]).filter(i=>i.type===ty).sort((a,b)=>(a.day||'9')<(b.day||'9')?-1:(a.day||'9')>(b.day||'9')?1:0);
+const stTag=s=>{const x=ST[s]||ST.idea;return `<span class="st ${x[1]}">${x[0]}</span>`};
 const isPast=t=>t.status!=='idea'&&(t.end||t.start)&&days(t.end||t.start)<0;
 const range=t=>t.start?(t.end&&t.end!==t.start?`${fd(t.start)} – ${fd(t.end)}`:fd(t.start)):'Dates to add';
 function when(t){if(!t.start)return'';const d=days(t.start);if(isPast(t))return'done';if(d<=0&&(!t.end||days(t.end)>=0))return'now';return d===1?'tomorrow':`in ${d} days`}
@@ -70,12 +80,12 @@ function merge(d){let a=0,b=0;const has=(l,id)=>l.some(x=>x.id===id);
 /* ---------- views ---------- */
 function render(){
  document.getElementById('nav').innerHTML=[['trips','Trips'],['search','Search'],['loy','Loyalty'],['set','Settings']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');
- document.getElementById('app').innerHTML=(S.tab==='trips'?(S.open?vTrip(trip(S.open)):vTrips()):S.tab==='search'?vSearch():S.tab==='loy'?vLoy():vSet())+(SHEET?vSheet():'')}
+ document.getElementById('app').innerHTML=(S.tab==='trips'?(S.open?vTrip(trip(S.open)):vTrips()):S.tab==='search'?vSearch():S.tab==='loy'?vLoy():vSet())+(SHEET?vSheet():'')+(GUIDE&&trip(GUIDE)&&trip(GUIDE).guide?`<div style="position:fixed;inset:0;background:var(--bg);z-index:60;overflow:auto"><div style="max-width:520px;margin:0 auto;padding:14px 14px 40px"><div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="closeguide">← Back</button><button class="btn sm" data-act="printguide" data-t="${GUIDE}">Save or print PDF</button></div>${guideHtml(trip(GUIDE))}</div></div>`:'')}
 function vTrips(){
  const f=S.filter,list=S.trips.filter(t=>f==='up'?t.status!=='idea'&&!isPast(t):f==='past'?isPast(t):t.status==='idea').sort((a,b)=>(a.start||'9')<(b.start||'9')?(f==='past'?1:-1):(f==='past'?-1:1));
  const chips=[['up','Upcoming'],['past','Past'],['idea','Ideas']].map(([k,l])=>`<span class="chip ${f===k?'on':''}" data-act="filter" data-v="${k}">${l}</span>`).join('');
  return `<h1>Trips</h1><p class="sub">One place per trip</p>${vBanners()}<div style="margin:0 0 8px">${chips}</div>
- ${list.map(t=>{const w=when(t);return `<div class="card tap" data-act="open" data-t="${t.id}"><div class="row"><b>${esc(t.name||'Untitled trip')}</b>${w?`<span class="tag">${w}</span>`:''}</div><div class="mu" style="margin:3px 0 4px">${esc(range(t))}${t.route?' · '+esc(t.route):''}</div>${t.flights.length?'<span class="tag">Flights</span>':'<span class="tag w">No flight yet</span>'}${t.hotel&&t.hotel.name?'<span class="tag">Hotel</span>':''}${t.notes?'<span class="tag g">Notes</span>':''}${t.checklist.some(c=>!c.d)?`<span class="tag g">${t.checklist.filter(c=>!c.d).length} to do</span>`:''}</div>`}).join('')||`<div class="card mu">${f==='up'?'No upcoming trips.':f==='past'?'No past trips.':'No ideas saved.'}</div>`}
+ ${list.map(t=>{const w=when(t);return `<div class="card tap" data-act="open" data-t="${t.id}"><div class="row"><b>${esc(t.name||'Untitled trip')}</b>${w?`<span class="tag">${w}</span>`:''}</div><div class="mu" style="margin:3px 0 4px">${esc(range(t))}${t.route?' · '+esc(t.route):''}</div>${t.flights.length?'<span class="tag">Flights</span>':nonFlight(t)?`<span class="tag g">${MODE_TAG[t.mode]||'No flight'}</span>`:'<span class="tag w">No flight yet</span>'}${t.hotel&&t.hotel.name?'<span class="tag">Hotel</span>':''}${t.notes?'<span class="tag g">Notes</span>':''}${t.checklist.some(c=>!c.d)?`<span class="tag g">${t.checklist.filter(c=>!c.d).length} to do</span>`:''}</div>`}).join('')||`<div class="card mu">${f==='up'?'No upcoming trips.':f==='past'?'No past trips.':'No ideas saved.'}</div>`}
  <button class="btn go wide" data-act="newtrip">+ New trip</button>`}
 function vTrip(t){
  if(!t){S.open=null;return vTrips()}
@@ -92,17 +102,31 @@ function vTrip(t){
   :(h.name?`<div class="mu">${[h.name,h.checkin].filter(Boolean).map(esc).join(' · ')}${h.conf?`<br>Confirmation <b>${esc(h.conf)}</b>`:''}${h.addr?`<br>${/^https?:/.test(h.addr)?`<a href="${esc(h.addr)}" target="_blank" rel="noopener">${esc(h.addr)}</a>`:`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.addr)}" target="_blank" rel="noopener">${esc(h.addr)} ↗</a>`}`:''}${h.loyalty?`<br>${esc(h.loyalty)} on booking`:''}</div>`:'<div class="mu">Nothing saved yet.</div>');
  return `<div class="row" style="margin:4px 0 8px"><button class="btn sm" data-act="back">← Trips</button><button class="btn sm" data-act="toggleedit">${ed?'Done':'Edit'}</button></div>
  ${vBanners()}
- ${ed?`<div class="card"><span class="lbl">Name</span><input value="${esc(t.name)}" data-f="trip" data-k="name"><div class="g2"><div><span class="lbl">Start</span><input type="date" value="${esc(t.start)}" data-f="trip" data-k="start"></div><div><span class="lbl">End</span><input type="date" value="${esc(t.end)}" data-f="trip" data-k="end"></div></div><span class="lbl">Route / place</span><input value="${esc(t.route)}" placeholder="MAD ⇄ VIE" data-f="trip" data-k="route"><span class="lbl">Status</span><div><span class="chip ${t.status==='idea'?'':'on'}" data-act="stat" data-v="plan">Planned / booked</span><span class="chip ${t.status==='idea'?'on':''}" data-act="stat" data-v="idea">Idea</span></div><button class="btn sm danger" style="margin-top:10px" data-act="deltrip">Delete trip</button></div>`
+ ${ed?`<div class="card"><span class="lbl">Name</span><input value="${esc(t.name)}" data-f="trip" data-k="name"><div class="g2"><div><span class="lbl">Start</span><input type="date" value="${esc(t.start)}" data-f="trip" data-k="start"></div><div><span class="lbl">End</span><input type="date" value="${esc(t.end)}" data-f="trip" data-k="end"></div></div><span class="lbl">How are you getting there?</span><div>${MODES.map(([k,l])=>`<span class="chip ${(t.mode||'flight')===k?'on':''}" data-act="mode" data-v="${k}">${l}</span>`).join('')}</div><span class="lbl">Route / place</span><input value="${esc(t.route)}" placeholder="${nonFlight(t)?'Madrid → Benasque':'MAD ⇄ VIE'}" data-f="trip" data-k="route"><span class="lbl">Status</span><div><span class="chip ${t.status==='idea'?'':'on'}" data-act="stat" data-v="plan">Planned / booked</span><span class="chip ${t.status==='idea'?'on':''}" data-act="stat" data-v="idea">Idea</span></div><button class="btn sm danger" style="margin-top:10px" data-act="deltrip">Delete trip</button></div>`
  :`<h1>${esc(t.name||'Untitled trip')}</h1><p class="sub">${esc(range(t))}${t.route?' · '+esc(t.route):''}</p>`}
- <div class="card"><div class="row"><h3>Flights</h3>${!ed&&t.flights.length?`<button class="btn sm go" data-act="shareflights" data-t="${t.id}">Share flights</button>`:''}</div>${fl||'<div class="mu">No flights yet.</div>'}${ed?'<button class="btn sm" style="margin-top:10px" data-act="addfl">+ Add flight</button>':`<button class="btn sm" style="margin-top:10px" data-act="findfl" data-t="${t.id}">Find flights with Instinct</button>`}</div>
+ ${nonFlight(t)&&!t.flights.length?gettingCard(t,ed):''}${nonFlight(t)&&!t.flights.length?'':`<div class="card"><div class="row"><h3>Flights</h3>${!ed&&t.flights.length?`<button class="btn sm go" data-act="shareflights" data-t="${t.id}">Share flights</button>`:''}</div>${fl||'<div class="mu">No flights yet.</div>'}${ed?'<button class="btn sm" style="margin-top:10px" data-act="addfl">+ Add flight</button>':`<button class="btn sm" style="margin-top:10px" data-act="findfl" data-t="${t.id}">Find flights with Instinct</button>`}</div>`}
  ${passesCard(t,ed)}
- <div class="card"><h3>Hotel</h3>${hotel}</div>
+ <div class="card"><h3>Hotel</h3>${hotel}${ideasHtml(t,'hotel')}${ed?'':`<button class="btn sm go" style="margin-top:10px" data-act="findhotel" data-t="${t.id}">Find hotels with Instinct</button><div class="mu" style="margin-top:6px">Opens WhatsApp with the request ready. The shortlist comes back here as ideas, with sources. A hotel only becomes Booked from a real confirmation.</div>`}</div>
  ${vDays(t)}
  <div class="card"><h3>Practical notes</h3>${ed?`<textarea data-f="trip" data-k="notes" placeholder="Parking rules, airport transfer, anything useful">${esc(t.notes)}</textarea>`:(t.notes?`<div style="white-space:pre-wrap" class="mu">${esc(t.notes)}</div>`:'<div class="mu">Nothing yet. Tap Edit.</div>')}</div>
  <div class="card"><h3>Checklist</h3>${t.checklist.map(c=>`<label class="ck"><input type="checkbox" ${c.d?'checked':''} data-ck="${c.id}"><span class="${c.d?'done':''}" style="flex:1">${esc(c.t)}</span>${ed?`<button class="btn sm danger" data-act="delck" data-i="${c.id}">✕</button>`:''}</label>`).join('')}
  <div style="display:flex;gap:6px;margin-top:6px"><input id="newck" placeholder="Add item"><button class="btn" data-act="addck">Add</button></div></div>
- <div class="card"><h3>Restaurants</h3><div class="mu" style="margin-bottom:8px">Your saved places live in Mesa.</div><a class="btn sm" style="text-decoration:none;display:inline-block" href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Open Mesa ↗</a></div>
+ ${restCard(t,ed)}
+ ${todoCard(t,ed)}
+ ${guideCard(t,ed)}
  <div class="card"><h3>Ask Instinct</h3><textarea id="q" placeholder="What do you need? E.g. hotel options, airport transfer, change a flight"></textarea><button class="btn go wide" style="margin:8px 0 0" data-act="asktrip">Ask Instinct about this trip</button><div class="mu" style="margin-top:6px">Opens WhatsApp with the message ready to send. Booking numbers are not included unless you add them.</div></div>`}
+function ideasHtml(t,ty){const l=itemsOf(t,ty);return l.map(i=>`<div class="fl"><div class="row"><b>${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)} ↗</a>`:esc(i.title)}</b>${stTag(i.status)}</div><div class="mu">${[i.day&&fd(i.day),i.meal&&i.meal,i.time,i.note].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}
+function gettingCard(t,ed){return `<div class="card"><h3>Getting there · ${esc({car:'by car',train:'by train',other:'other transport'}[t.mode]||'no flight')}</h3>${ed?`<textarea data-f="trip" data-k="how" placeholder="Drive time, parking, tolls, who drives">${esc(t.how)}</textarea>`:(t.how?`<div class="mu" style="white-space:pre-wrap">${esc(t.how)}</div>`:'<div class="mu">No flight needed. Tap Edit to add drive time, parking or tolls.</div>')}</div>`}
+const RQ=t=>(t.rq=t.rq||{n:'3',meal:'dinners',spread:'spread',src:'mine'});
+function restCard(t,ed){const q=RQ(t),ch=(k,v,l)=>`<span class="chip ${q[k]===v?'on':''}" data-act="rq" data-t="${t.id}" data-k="${k}" data-v="${v}">${l}</span>`;
+ return `<div class="card"><h3>Restaurants</h3><div class="mu">Give me places or ask for suggestions, and I space them across the stay.</div>${ideasHtml(t,'restaurant')}
+ ${ed?'':`<div class="fl"><span class="lbl">Plan restaurants for this trip</span><div>${ch('n','1','1')}${ch('n','2','2')}${ch('n','3','3')}${ch('n','4','4')}${ch('n','5','5')}</div><div>${ch('meal','dinners','Dinners')}${ch('meal','lunches','Lunches')}${ch('meal','meals','Any meal')}</div><div>${ch('spread','spread','Spread across the stay')}${ch('spread','mine','I pick the days')}</div><div>${ch('src','mine','My places')}${ch('src','suggest','Instinct suggests')}${ch('src','mix','Mix')}</div>
+ <button class="btn go wide" style="margin-top:10px" data-act="planrest" data-t="${t.id}">Ask Instinct to plan and try booking</button><div class="mu">Opens WhatsApp with the request ready. Instinct picks the days, tries the bookings under your usual booking rules and updates each line here. Booked appears only after a real confirmation; otherwise it says Couldn't book or Needs your OK.</div></div>`}
+ <a class="btn sm" style="text-decoration:none;display:inline-block;margin-top:8px" href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Open Mesa ↗</a></div>`}
+function todoCard(t,ed){return `<div class="card"><h3>Things to do</h3><div class="mu">Activities Instinct found for these dates. Ideas stay here, separate from bookings.</div>${ideasHtml(t,'activity')}${ed?'':`<button class="btn sm go" style="margin-top:10px" data-act="findtodo" data-t="${t.id}">Research activities</button>`}</div>`}
+function guideCard(t,ed){const g=t.guide;return `<div class="card"><h3>Trip guide</h3>${g?`<div class="fl" style="border:0;margin:0;padding:0"><b>${esc(g.title||'Guide')}</b><div class="mu">Updated ${esc(stampTxt(g.at||g.updated||Date.now()))} · ${g.sections.length} section${g.sections.length==1?'':'s'}</div></div>${ed?'':`<div style="margin-top:8px"><button class="btn sm go" data-act="readguide" data-t="${t.id}">Read guide</button> <button class="btn sm" data-act="printguide" data-t="${t.id}">Save or print PDF</button> <button class="btn sm" data-act="askguide" data-t="${t.id}">Ask Instinct to update</button></div>`}`:`<div class="mu">A day-by-day guide built from your hotel, restaurants, calendar and what Instinct found.</div>${ed?'':`<button class="btn sm go" style="margin-top:8px" data-act="askguide" data-t="${t.id}">Create guide</button>`}`}</div>`}
+const tripHead=t=>`"${t.name||'trip'}"${t.start?` (${range(t)})`:''}${t.route?`, ${t.route}`:''}`;
+function guideHtml(t){const g=t.guide;return `<h1>${esc(g.title||t.name||'Trip guide')}</h1><div>${esc(t.name||'')} ${esc(range(t))}</div>`+g.sections.map(x=>`<h2>${esc(x.heading)}</h2><p>${esc(x.body)}</p>`).join('')}
 function vSearch(){const s=S.search;
  return `<h1>Find flights</h1><p class="sub">Instinct searches, you decide</p>
  <div class="card"><div class="g2"><div><span class="lbl">From</span><input value="${esc(s.from)}" data-f="search" data-k="from"></div><div><span class="lbl">To</span><input value="${esc(s.to)}" placeholder="VIE" data-f="search" data-k="to"></div>
@@ -175,7 +199,7 @@ const A={
  pdel:async e=>{if(!confirm('Delete this pass from this phone? The original file is not kept anywhere else in the app.'))return;try{await ptx('readwrite',st=>st.delete(e.dataset.i))}catch(x){return toast('Could not delete')}await loadPS(S.open);toast('Deleted')},
  tab:e=>{S.tab=e.dataset.v;save();render();scrollTo(0,0)},filter:e=>{S.filter=e.dataset.v;save();render()},
  open:e=>{S.open=e.dataset.t;S.edit=null;save();render();scrollTo(0,0)},back:()=>{S.open=null;S.edit=null;render()},
- newtrip:()=>{const t={id:uid(),name:'',start:'',end:'',route:'',status:'plan',flights:[],hotel:{},notes:'',checklist:[]};S.trips.push(t);S.open=t.id;S.edit=t.id;save();render()},
+ newtrip:()=>{const t={id:uid(),name:'',start:'',end:'',route:'',status:'plan',mode:'flight',flights:[],hotel:{},notes:'',checklist:[]};S.trips.push(t);S.open=t.id;S.edit=t.id;save();render()},
  toggleedit:()=>{S.edit=S.edit===S.open?null:S.open;render()},stat:e=>{trip(S.open).status=e.dataset.v;save();render()},
  deltrip:()=>{const n=(PS[S.open]||[]).length;if(confirm(n?'Delete this trip and its '+n+' saved pass'+(n==1?'':'es')+' from this phone?':'Delete this trip?')){const id=S.open;S.trips=S.trips.filter(t=>t.id!==id);S.open=null;S.edit=null;save();delete PS[id];ptx('readwrite',st=>{const r=st.index('trip').getAllKeys(id);r.addEventListener('success',()=>r.result.forEach(k=>st.delete(k)));return r}).catch(()=>{});render()}},
  addfl:()=>{const t=trip(S.open);t.flights.push({id:uid(),label:t.flights.length?'Back':'Out',date:t.flights.length?t.end:t.start,route:'',times:'',flight:'',ref:'',seat:'',loyalty:''});save();render()},
@@ -245,11 +269,31 @@ function calApply(F,c){if(!c)return;
  if(!c.at)return;
  if(c.stale){if(!F.cal||F.cal.at<c.at)F.cal={at:c.at,items:c.items||[]};F.calWarn='stale';return}
  F.cal={at:c.at,items:c.items||[]};F.calWarn=''}
+const numRev=r=>{const n=parseInt(r,10);return isNaN(n)?0:n};
+function planTrip(p){const tr=p.trip||{};let c=S.trips.filter(t=>t.status!=='idea');
+ const byName=tr.name?c.filter(t=>norm(t.name)===norm(tr.name)):[];
+ let m=byName;if(m.length>1&&tr.start)m=m.filter(t=>t.start===tr.start);
+ if(m.length!==1&&tr.start){const o=c.filter(t=>t.start&&tr.start<=(t.end||t.start)&&(tr.end||tr.start)>=t.start);if(o.length===1)m=o;else if(o.length>1&&tr.name){const n=o.filter(t=>norm(t.name)===norm(tr.name));if(n.length===1)m=n}}
+ return m.length===1?m[0]:null}
+function applyPlan(F,d){F.planMiss={};let n=0;
+ for(const p of d.items||[]){const t=planTrip(p);if(!t){F.planMiss[p.id]=p.title||p.id;continue}delete F.planMiss[p.id];
+  t.items=t.items||[];const x=t.items.find(i=>i.id===p.id);const rev=numRev(p.rev);
+  if(x&&numRev(x.rev)>=rev)continue;
+  const rec={id:p.id,rev:p.rev,type:p.type,title:p.title,day:p.day,meal:p.meal,time:p.time,status:p.status,note:p.note,url:p.url};
+  if(p.status==='cancelled'||p.remove){t.items=t.items.filter(i=>i.id!==p.id);n++;continue}
+  if(x)Object.assign(x,rec);else t.items.push(rec);n++}
+ const gs={};for(const g of d.guides||[]){(gs[g.id]=gs[g.id]||[]).push(g)}
+ for(const id in gs){const all=gs[id],rev=Math.max(...all.map(g=>numRev(g.rev))),cur=all.filter(g=>numRev(g.rev)===rev),of=cur[0].of;
+  if(new Set(cur.map(g=>g.n)).size<of)continue;const t=planTrip(cur[0]);if(!t){F.planMiss[id]=cur[0].title||id;continue}
+  delete F.planMiss[id];if(t.guide&&t.guide.id===id&&numRev(t.guide.rev)>=rev)continue;
+  t.guide={id,rev,title:cur[0].title,at:cur[0].at||Date.now(),sections:cur.sort((a,b)=>a.n-b.n).map(g=>({heading:g.heading,body:g.body}))};n++}
+ if(n)save()}
 let FEEDBUSY=false;
 async function feedRun(force){const F=FD();if(FEEDBUSY||!SB.configured()||!navigator.onLine)return;if(!force&&F.tryAt&&Date.now()-F.tryAt<60000)return;FEEDBUSY=true;F.tryAt=Date.now();
  try{let d;try{d=await SB.call('/trips/feed')}catch(e){F.err=e.message;if(F.cal)F.calWarn='error';save();return}
   const ids=[];for(const b of d.bookings||[]){ids.push(b.id);if(F.seen[b.id])continue;try{applyOne(b)}catch(e){review(b,'unclear',`${b.summary||'A booking'} could not be read by this app. Ask Instinct.`,[{k:'skip',l:'Dismiss'}])}F.seen[b.id]=Date.now()}
   const sk=Object.keys(F.seen);if(sk.length>300)sk.sort((a,b)=>F.seen[a]-F.seen[b]).slice(0,sk.length-300).forEach(k=>delete F.seen[k]);
+  try{applyPlan(F,d)}catch(e){}
   calApply(F,d.calendar);
   F.err='';F.okAt=Date.now();save();
   if(ids.length){try{for(let i=0;i<ids.length;i+=50)await SB.call('/trips/ack',{method:'POST',body:JSON.stringify({ids:ids.slice(i,i+50)})})}catch(e){}}
@@ -257,6 +301,7 @@ async function feedRun(force){const F=FD();if(FEEDBUSY||!SB.configured()||!navig
   save()}finally{FEEDBUSY=false;if(!document.querySelector('#app input:focus,#app textarea:focus'))render()}}
 /* views */
 function vBanners(){const F=FD();let h='';
+ const pm=Object.values(F.planMiss||{});if(pm.length)h+=`<div class="ins w"><b>Not matched to a trip</b><div style="margin-top:4px">Instinct sent ${pm.length} plan item${pm.length==1?'':'s'} (${esc(pm.slice(0,3).join(', '))}) but no single trip matched. Check the trip name and dates, then refresh.</div></div>`;
  for(const a of F.added)h+=`<div class="ins"><b>Added by Instinct</b> · ${ago(a.at)}<div style="margin-top:4px">${esc(a.text)}</div><div class="b2"><button class="btn sm" data-act="addundo" data-i="${a.id}">Undo</button><button class="btn sm go" data-act="addok" data-i="${a.id}">OK</button></div></div>`;
  for(const r of F.review)h+=`<div class="ins w"><b>Needs your OK</b><div style="margin-top:4px">${esc(r.text)}</div><div class="b2" style="flex-wrap:wrap">${r.choices.map(c=>`<button class="btn sm" data-act="rv" data-i="${r.id}" data-k="${esc(c.k)}">${esc(c.l)}</button>`).join('')}</div></div>`;
  return h}
@@ -282,6 +327,7 @@ function vDays(t){
   if(hh.name&&hh.inDate===d)rows.push(`<div class="it"><span class="tag">Hotel</span>Check-in, ${esc(hh.name)}${hh.checkin?' · '+esc(hh.checkin):''}</div>`);
   if(hh.name&&hh.outDate===d)rows.push(`<div class="it"><span class="tag">Hotel</span>Check-out, ${esc(hh.name)}</div>`);
   const m=mesaRows(t,d);
+  for(const i of (t.items||[]).filter(i=>i.day===d&&(i.type==='restaurant'||i.type==='activity'))){if(i.status==='booked'&&m.ok.some(b=>norm(b.name).includes(norm(i.title))||norm(i.title).includes(norm(b.name))))continue;rows.push(`<div class="it"><span class="tag g">${i.type==='restaurant'?'Restaurant':'Activity'}</span>${esc([i.time,i.title].filter(Boolean).join(' · '))} ${stTag(i.status)}</div>`)}
   for(const b of m.ok){const hr=+hhmm(b.time).slice(0,2);rows.push(`<div class="it"><span class="tag g">${hr<11?'Breakfast':hr<16?'Lunch':'Dinner'}</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.party?', '+esc(b.party)+' people':''}${b.status&&b.status!=='booked'?' ('+esc(b.status)+')':''}<a href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Mesa ↗</a></div>`)}
   const cr=calRows(t,d,dups).map(it=>`<div class="it cl"><span class="tag g">Calendar</span>${esc(it.allDay?'':it.start.slice(11,16)+' ')}${esc(it.title)}</div>`);
   const mb=m.maybe.map(b=>`<div class="it"><span class="tag w">Maybe</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.city?' ('+esc(b.city)+')':''}<span style="margin-left:auto;white-space:nowrap"><button class="btn sm" data-act="mayyes" data-t="${t.id}" data-i="${esc(b.id)}">For this trip</button> <button class="btn sm" data-act="mayno" data-i="${esc(b.id)}">Not this trip</button></span></div>`);
@@ -306,6 +352,19 @@ Object.assign(A,{
  mayyes:e=>{FD().yes[e.dataset.t+':'+e.dataset.i]=1;save();render()},
  mayno:e=>{FD().no[e.dataset.i]=1;save();render()}
 });
+Object.assign(A,{
+ mode:e=>{trip(S.open).mode=e.dataset.v;save();render()},
+ rq:e=>{RQ(trip(e.dataset.t))[e.dataset.k]=e.dataset.v;save();render()},
+ findhotel:e=>{const t=trip(e.dataset.t);ask(`Find hotel options for my trip ${tripHead(t)}. Please add the shortlist to this trip in Trips as ideas, with sources and cancellation terms. Don't book anything.`)},
+ planrest:e=>{const t=trip(e.dataset.t),q=RQ(t),w=q.src==='mine'?'from the restaurants I have saved in Mesa':q.src==='suggest'?'with your own suggestions':'from my Mesa places plus your suggestions';
+  ask(`Plan restaurants for my trip ${tripHead(t)}: ${q.n} ${q.n==='1'?q.meal.replace(/s$/,''):q.meal}, ${w}, ${q.spread==='spread'?'spread across the stay around my other plans':'on days I will tell you'}. Try to book them under my usual booking rules and update the trip in Trips.`)},
+ findtodo:e=>{const t=trip(e.dataset.t);ask(`Research activities for my trip ${tripHead(t)}. Add the ideas to this trip in Trips with sources. Don't book anything.`)},
+ askguide:e=>{const t=trip(e.dataset.t);ask(t.guide?`Please update the guide for my trip ${tripHead(t)} in Trips.`:`Please create a day-by-day guide for my trip ${tripHead(t)} in Trips, from my hotel, restaurants, calendar and what you find.`)},
+ readguide:e=>{const t=trip(e.dataset.t);if(!t||!t.guide)return;GUIDE=t.id;render()},
+ closeguide:()=>{GUIDE=null;render()},
+ printguide:e=>{const t=trip(e.dataset.t);if(!t||!t.guide)return;let p=document.querySelector('body>.pg');if(!p){p=document.createElement('div');p.className='pg';document.body.appendChild(p)}p.innerHTML=guideHtml(t);window.print()}
+});
+let GUIDE=null;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)feedRun()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
