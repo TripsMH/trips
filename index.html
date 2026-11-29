@@ -61,7 +61,7 @@ const addDays=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate
 const legZone=(f,side)=>{const z=tzFor(side==='dep'?f.from:f.to);f[side==='dep'?'tzDep':'tzArr']=z;f[side==='dep'?'tzDepSrc':'tzArrSrc']=z?'auto':''};
 const legDerive=f=>{f.tzConfirmed=!!(f.from&&f.to&&f.tzDep&&f.tzArr);if(f.depDate)f.date=f.depDate;if(f.from||f.to)f.route=(f.from||'')+' → '+(f.to||'');if(f.depTime&&f.arrTime)f.times=f.depTime+'–'+f.arrTime};
 const legOrder=f=>f.depDate&&f.depTime&&f.arrDate&&f.arrTime&&f.tzDep&&f.tzArr?zoned(f.arrDate,f.arrTime,f.tzArr)-zoned(f.depDate,f.depTime,f.tzDep):null;
-const legReady=f=>!!(f.from&&f.to&&f.depDate&&f.depTime&&f.arrDate&&f.arrTime&&f.tzDep&&f.tzArr&&legOrder(f)>0);
+const legReady=f=>!!(f.tzConfirmed&&f.from&&f.to&&f.depDate&&f.depTime&&f.arrDate&&f.arrTime&&f.tzDep&&f.tzArr&&legOrder(f)>0);
 function legMissing(f){if(!f.depTime&&!f.arrTime&&!f.from)return f.times?'Tap Edit to add times for the calendar':'Add times for the calendar';
  if(!f.from||!f.to)return'Add From and To';if(!f.depDate||!f.depTime)return'Add departure date and time';if(!f.arrDate||!f.arrTime)return'Add arrival date and time';
  if(!f.tzDep||!f.tzArr)return'Confirm timezone';const o=legOrder(f);if(!(o>0))return'Arrival is before departure';return''}
@@ -69,7 +69,7 @@ function legFromLegacy(f){const m=/(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d
  if(m){f.depTime=p(m[1])+':'+m[2];f.arrTime=p(m[3])+':'+m[4];ok=true}
  const r=(f.route||'').split(/\s*(?:→|⇄|->|–|—| to )\s*/).map(x=>x.trim()).filter(Boolean);if(r.length>=2){f.from=r[0];f.to=r[r.length-1];ok=true}
  if(f.date){f.depDate=f.date;f.arrDate=f.date}legZone(f,'dep');legZone(f,'arr');
- if(f.tzDep&&f.tzArr&&f.depTime&&f.arrTime&&legOrder(f)<=0)f.arrDate=addDays(f.depDate,1);return ok}
+ if(f.tzDep&&f.tzArr&&f.depTime&&f.arrTime&&legOrder(f)<=0)f.arrDate=addDays(f.depDate,1);legDerive(f);return ok}
 const jDef=(first,t,p)=>{const d=first?t.start:t.end;const f={id:uid(),label:first?'Out':'Back',date:d||'',depDate:d||'',arrDate:d||'',depTime:'',arrTime:'',from:p?p.to||'':'',to:p?p.from||'':'',route:'',times:'',flight:'',ref:'',seat:'',loyalty:'',tzDep:'',tzDepSrc:'',tzArr:'',tzArrSrc:''};legZone(f,'dep');legZone(f,'arr');legDerive(f);return f};
 const JW={flight:'flight',car:'car',train:'train',other:'other transport'};
 const SVC={flight:['Airline / flight','Iberia 3252'],train:['Train / service','AVE 2147'],car:['Car / vehicle','Own car'],other:['Service','Ferry, bus…']};
