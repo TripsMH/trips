@@ -156,6 +156,54 @@ function merge(d){let a=0,b=0;const has=(l,id)=>l.some(x=>x.id===id);
  for(const t of d.trips||[])if(!has(S.trips,t.id)){S.trips.push(t);a++}
  for(const l of d.loyalty||[])if(!has(S.loyalty,l.id)){S.loyalty.push(l);b++}
  return a+' trip'+(a==1?'':'s')+' and '+b+' loyalty programme'+(b==1?'':'s')+' added'+(b?' (numbers are not in the shared backup, add them again)':'')}
+/* ---------- next journey, checklist copy, weather ---------- */
+let CKMORE=false,WXBUSY={};
+const dmon=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function nextLeg(t){if(isPast(t))return'';const td=ymd(today());const l=orderedFlights(t).find(f=>(f.depDate||f.date)&&(f.depDate||f.date)>=td);if(!l)return'';const dt=l.depDate||l.date,tm=l.depTime||(l.times||'').slice(0,5);return `<div style="font-size:13px;font-weight:600;margin:0 0 4px">Next: ${esc([l.flight,l.route||[l.from,l.to].filter(Boolean).join(' → ')].filter(Boolean).join(' '))} · ${esc(fd(dt))}${/^\d\d:\d\d$/.test(tm)?', '+esc(tm):''}</div>`}
+function ckSources(t){return S.trips.filter(x=>x.id!==t.id&&(x.checklist||[]).length).sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
+function ckLbl(x){return esc((x.name||'Untitled trip')+(x.start?', '+dmon(x.start):'')+' ('+x.checklist.length+' item'+(x.checklist.length==1?'':'s')+')')}
+function ckCopyUI(t){if((t.checklist||[]).length)return'';const src=ckSources(t);if(!src.length)return'';
+ let h='<div class="mu" style="margin-bottom:8px">Empty. Start from a previous trip:</div>';
+ h+=`<button class="btn wide" style="margin-bottom:6px" data-act="ckcopy" data-s="${src[0].id}">Copy from ${ckLbl(src[0])}</button>`;
+ if(src.length>1){if(CKMORE)h+=src.slice(1).map(x=>`<button class="btn wide" style="margin-bottom:6px" data-act="ckcopy" data-s="${x.id}">Copy from ${ckLbl(x)}</button>`).join('');else h+='<button class="btn wide" style="margin-bottom:6px" data-act="ckmore">Copy from another trip…</button>'}
+ return h+'<div style="height:4px"></div>'}
+function ckCopy(tid,sid){const t=trip(tid),x=trip(sid);if(!t||!x||t.checklist.length)return;t.checklist=x.checklist.map(c=>({id:uid(),t:c.t,d:false}));CKMORE=false;save();render();toast('Copied '+t.checklist.length+' items, all unchecked')}
+const WXI=c=>c===0?'☀':c<=2?'⛅':c===3?'☁':c<=48?'🌫':c<=57?'🌦':c<=67?'🌧':c<=77?'❄':c<=82?'🌦':c<=86?'❄':'⛈';
+const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const wxState=id=>{S.wx=S.wx||{};return S.wx[id]=S.wx[id]||{}};
+const plLbl=p=>[p.name,p.admin1&&!nrm(p.admin1).includes(nrm(p.name))?p.admin1:'',p.country].filter(Boolean).join(', ');
+function wxQuery(t){return String(t.route||t.name||'').split(/[,(]/)[0].trim()}
+function wxTz(t){const l=orderedFlights(t).find(f=>f.tzArr);return l?l.tzArr:''}
+async function wxGeo(t,ignoreTz){const q=wxQuery(t);if(!q)return{err:'no place'};
+ const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language=en&format=json');if(!r.ok)throw new Error('geo '+r.status);
+ const j=await r.json();let c=(j.results||[]).filter(x=>nrm(x.name)===nrm(q)).map(x=>({id:x.id,name:x.name,admin1:x.admin1||'',country:x.country||'',cc:x.country_code||'',lat:x.latitude,lon:x.longitude,tz:x.timezone||''}));
+ const tz=ignoreTz?'':wxTz(t);if(tz){const k=c.filter(x=>x.tz===tz);if(k.length)c=k}
+ return{c,tzUsed:!!tz}}
+async function wxEnsure(t){if(!t||!t.start||!navigator.onLine||WXBUSY[t.id])return;const st=wxState(t.id);
+ if(st.tryAt&&Date.now()-st.tryAt<600000)return;
+ const end=t.end||t.start,td=ymd(today());if(end<td)return;
+ WXBUSY[t.id]=1;st.tryAt=Date.now();let changed=false;
+ try{
+  if(!st.pl&&!st.cand){const g=await wxGeo(t);if(g.c&&g.c.length===1){st.pl=g.c[0];changed=true}else if(g.c&&g.c.length>1){st.cand=g.c.slice(0,6);changed=true}else{st.err='Could not find '+wxQuery(t)+' to get its weather';changed=true}}
+  if(st.pl&&addD(t.start,-15)<=td){
+   const p=new URLSearchParams({latitude:st.pl.lat,longitude:st.pl.lon,daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',forecast_days:'16',timezone:'auto',_t:String(Date.now())});
+   const r=await fetch('https://api.open-meteo.com/v1/forecast?'+p);if(!r.ok)throw new Error('forecast '+r.status);const j=await r.json(),dl=j.daily||{},m={};
+   (dl.time||[]).forEach((d,i)=>{m[d]={c:dl.weather_code[i],hi:dl.temperature_2m_max[i],lo:dl.temperature_2m_min[i],pp:dl.precipitation_probability_max[i]}});
+   st.days=m;st.at=Date.now();st.pid=st.pl.id;st.ferr='';changed=true}
+ }catch(e){st.ferr=String(e.message||e);changed=true;st.tryAt=Date.now()}
+ WXBUSY[t.id]=0;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(changed&&S.open===t.id&&S.tab==='trips'&&!S.edit&&!SHEET)render()}
+function wxChoose(tid,i){const st=wxState(tid),p=(st.cand||[]).find(x=>String(x.id)===String(i));if(!p)return;st.pl=p;st.cand=null;st.days=null;st.at=0;st.tryAt=0;st.err='';save();render()}
+async function wxChange(tid){const t=trip(tid);if(!t)return;toast('Looking up places…');try{const g=await wxGeo(t,true);const st=wxState(tid);if(g.c&&g.c.length){st.cand=g.c.slice(0,6);st.pl=null;st.days=null;st.tryAt=Date.now();save();render()}else toast('No other places found')}catch(e){toast('Could not look up places (offline?)')}}
+function wxPick(t){const st=(S.wx||{})[t.id];if(!st||!st.cand)return'';return `<div class="ins w" style="margin:8px 0"><b>Which ${esc(wxQuery(t))}?</b><div class="mu" style="margin:4px 0">Pick the place so the weather is for the right one.</div>${st.cand.map(p=>`<button class="btn wide" style="margin-bottom:6px;text-align:left" data-act="wxset" data-i="${esc(p.id)}">${esc(plLbl(p))}</button>`).join('')}</div>`}
+function wxChip(t,d){const st=(S.wx||{})[t.id];if(!st||!st.pl||st.cand)return'';const td=ymd(today());if(d<td)return'';const w=st.days&&st.days[d];
+ if(w&&st.pid===st.pl.id){const hi=Math.round(w.hi),lo=Math.round(w.lo);return `<span class="tag g" style="font-size:12px">${WXI(w.c)} ${hi}°/${lo}°${w.pp==null?'':' · '+Math.round(w.pp)+'%'}</span>`}
+ const from=addD(d,-15);if(from>td)return `<span class="mu" style="font-size:12px;font-weight:600">Forecast from ${esc(fd(from))}</span>`;return''}
+function wxFoot(t){const st=(S.wx||{})[t.id];if(!st)return'';if(st.cand)return'Weather: pick the place above.';if(st.err)return esc(st.err)+'.';if(!st.pl)return'';
+ let h=`Weather for ${esc(plLbl(st.pl))} <span data-act="wxchange" style="color:var(--ac);text-decoration:underline;cursor:pointer">Change</span>. `;
+ h+=st.at&&st.pid===st.pl.id?`<a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo</a>, updated ${esc(stampTxt(new Date(st.at).toISOString()))}${Date.now()-st.at>36*36e5?'. This copy is old, so it may be out of date':st.ferr?'. The last refresh failed, so this may be out of date':''}. Forecast covers today plus the next 15 days.`:`Forecast covers today plus the next 15 days. ${st.ferr?'Could not fetch it just now.':'First forecast for this trip: '+esc(fd(addD(t.start,-15)))+'.'}`;
+ return h}
 /* ---------- views ---------- */
 function render(){
  document.getElementById('nav').innerHTML=[['trips','Trips'],['search','Search'],['loy','Loyalty'],['set','Settings']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');
@@ -164,7 +212,7 @@ function vTrips(){
  const f=S.filter,list=S.trips.filter(t=>f==='up'?t.status!=='idea'&&!isPast(t):f==='past'?isPast(t):t.status==='idea').sort((a,b)=>(a.start||'9')<(b.start||'9')?(f==='past'?1:-1):(f==='past'?-1:1));
  const chips=[['up','Upcoming'],['past','Past'],['idea','Ideas']].map(([k,l])=>`<span class="chip ${f===k?'on':''}" data-act="filter" data-v="${k}">${l}</span>`).join('');
  return `<h1>Trips</h1><p class="sub">One place per trip</p>${vBanners()}<div style="margin:0 0 8px">${chips}</div>
- ${list.map(t=>{const w=when(t);return `<div class="card tap" data-act="open" data-t="${t.id}"><div class="row"><b>${esc(t.name||'Untitled trip')}</b>${w?`<span class="tag">${w}</span>`:''}</div><div class="mu" style="margin:3px 0 4px">${esc(range(t))}${t.route?' · '+esc(t.route):''}</div>${t.flights.length?`<span class="tag">${nonFlight(t)?(MODE_TAG[t.mode]||'Journeys'):'Flights'}</span>`:nonFlight(t)?`<span class="tag g">${MODE_TAG[t.mode]||'No flight'}</span>`:'<span class="tag w">No flight yet</span>'}${t.hotel&&t.hotel.name?`<span class="tag">${t.hotel.kind==='family'?'Family home':t.hotel.kind==='friends'?'With friends':'Hotel'}</span>`:''}${t.notes?'<span class="tag g">Notes</span>':''}${t.checklist.some(c=>!c.d)?`<span class="tag g">${t.checklist.filter(c=>!c.d).length} to do</span>`:''}</div>`}).join('')||`<div class="card mu">${f==='up'?'No upcoming trips.':f==='past'?'No past trips.':'No ideas saved.'}</div>`}
+ ${list.map(t=>{const w=when(t);return `<div class="card tap" data-act="open" data-t="${t.id}"><div class="row"><b>${esc(t.name||'Untitled trip')}</b>${w?`<span class="tag">${w}</span>`:''}</div><div class="mu" style="margin:3px 0 4px">${esc(range(t))}${t.route?' · '+esc(t.route):''}</div>${nextLeg(t)}${t.flights.length?`<span class="tag">${nonFlight(t)?(MODE_TAG[t.mode]||'Journeys'):'Flights'}</span>`:nonFlight(t)?`<span class="tag g">${MODE_TAG[t.mode]||'No flight'}</span>`:'<span class="tag w">No flight yet</span>'}${t.hotel&&t.hotel.name?`<span class="tag">${t.hotel.kind==='family'?'Family home':t.hotel.kind==='friends'?'With friends':'Hotel'}</span>`:''}${t.notes?'<span class="tag g">Notes</span>':''}${t.checklist.some(c=>!c.d)?`<span class="tag g">${t.checklist.filter(c=>!c.d).length} to do</span>`:''}</div>`}).join('')||`<div class="card mu">${f==='up'?'No upcoming trips.':f==='past'?'No past trips.':'No ideas saved.'}</div>`}
  <button class="btn go wide" data-act="newtrip">+ New trip</button>`}
 function vTrip(t){
  if(!t){S.open=null;return vTrips()}
@@ -184,7 +232,7 @@ function vTrip(t){
  <div class="card"><div class="row"><h3 style="margin:0">Accommodation</h3>${eda?'':`<button class="btn sm" data-act="sadd">${h.name?'Edit':'+ Add'}</button>`}</div>${!eda&&h.name?`<div style="margin-bottom:4px"><span class="tag g">${stayL(h)}</span></div>`:''}${hotel}${SED===t.id&&!ed?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn go" data-act="ssave">Save accommodation</button><button class="btn" data-act="scancel">Cancel</button></div>`:''}${ideasHtml(t,'hotel')}${eda||!isH?'':`<button class="btn sm go" style="margin-top:10px" data-act="findhotel" data-t="${t.id}">Find hotels with Instinct</button><div class="mu" style="margin-top:6px">Opens WhatsApp with the request ready. The shortlist comes back here as ideas, with sources. A hotel only becomes Booked from a real confirmation.</div>`}</div>
  ${vDays(t)}
  <div class="card"><h3>Practical notes</h3>${ed?`<textarea data-f="trip" data-k="notes" placeholder="Parking rules, airport transfer, anything useful">${esc(t.notes)}</textarea>`:(t.notes?`<div style="white-space:pre-wrap" class="mu">${esc(t.notes)}</div>`:'<div class="mu">Nothing yet. Tap Edit.</div>')}</div>
- <div class="card"><h3>Checklist</h3>${t.checklist.map(c=>`<label class="ck"><input type="checkbox" ${c.d?'checked':''} data-ck="${c.id}"><span class="${c.d?'done':''}" style="flex:1">${esc(c.t)}</span>${ed?`<button class="btn sm danger" data-act="delck" data-i="${c.id}">✕</button>`:''}</label>`).join('')}
+ <div class="card"><h3>Checklist</h3>${ckCopyUI(t)}${t.checklist.map(c=>`<label class="ck"><input type="checkbox" ${c.d?'checked':''} data-ck="${c.id}"><span class="${c.d?'done':''}" style="flex:1">${esc(c.t)}</span>${ed?`<button class="btn sm danger" data-act="delck" data-i="${c.id}">✕</button>`:''}</label>`).join('')}
  <div style="display:flex;gap:6px;margin-top:6px"><input id="newck" placeholder="Add item"><button class="btn" data-act="addck">Add</button></div></div>
  ${restCard(t,ed)}
  ${todoCard(t,ed)}
@@ -298,6 +346,7 @@ const A={
  copyref:async e=>{const t=S.trips.find(x=>x.id===e.dataset.t),f=t&&t.flights.find(x=>x.id===e.dataset.i);if(!f||!f.ref)return;try{await navigator.clipboard.writeText(String(f.ref));toast('Copied '+f.ref)}catch(x){toast('Could not copy')}},
  shareflights:async e=>{const t=S.trips.find(x=>x.id===e.dataset.t);if(!t)return;const y=d=>d?pd(d).getFullYear():'';const head=(t.name||'Trip')+(t.start?', '+(t.end&&t.end!==t.start?fd(t.start)+' – '+fd(t.end)+' '+y(t.end):fd(t.start)+' '+y(t.start)):'');const lines=orderedFlights(t).map(f=>(f.label||'Flight')+(f.date?' '+fd(f.date):'')+': '+[f.route,f.flight,f.times].filter(Boolean).join(', '));const text=[head].concat(lines,['(local times)']).join('\n');if(navigator.share){try{await navigator.share({title:head,text});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);toast('Summary copied')}catch(x){toast('Could not share or copy')}},
  copyl:async e=>{const l=S.loyalty.find(x=>x.id===e.dataset.i);try{await navigator.clipboard.writeText(l.number);toast('Copied')}catch(x){toast('Could not copy')}},
+ wxset:e=>{wxChoose(S.open,e.dataset.i)},wxchange:()=>{wxChange(S.open)},ckcopy:e=>{ckCopy(S.open,e.dataset.s)},ckmore:()=>{CKMORE=!CKMORE;render()},
  copybk:async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);S.lastBackup=Date.now();save();toast('Backup copied');render()}catch(e){const ta=document.getElementById('bk');ta.value=t;ta.select();toast('Select all and copy')}},
  restore:()=>{try{const d=JSON.parse(document.getElementById('bk').value);if(d.v!==1||!Array.isArray(d.trips))throw 0;if(!confirm('Replace everything on this phone with the backup?'))return;S=d;save();render();toast('Restored')}catch(e){toast('That is not a valid backup')}}
 };
@@ -408,11 +457,11 @@ function dupOf(t){const ns=x=>norm(x).replace(/\s+/g,'');const codes=[],names=[]
  const F=FD();if(F.mesa)for(const b of F.mesa.items)if(b.name)names.push(ns(b.name));
  return it=>{const x=ns(it.title);return codes.some(c=>Array.isArray(c)?(x.includes(c[0])&&x.includes(c[1])):x.includes(c))||names.some(n=>n.length>3&&(x.includes(n)||n.includes(x)&&x.length>3))||refs.some(r=>r.length>3&&x.includes(r))}}
 function vDays(t){
- const F=FD();let h=`<div class="card"><div class="row"><h3>Days</h3><button class="btn sm" data-act="addsheet">+ Add to trip</button></div>`;
+ const F=FD();wxEnsure(t);let h=`<div class="card"><div class="row"><h3>Days</h3><button class="btn sm" data-act="addsheet">+ Add to trip</button></div>${wxPick(t)}`;
  if(!t.start)return h+'<div class="mu">Add the trip dates to see the days.</div></div>';
  const end=t.end||t.start,dups=dupOf(t),hh=t.hotel||{};let d=t.start,n=0;
  while(d<=end&&n<31){const rows=[];
-  for(const f of t.flights.filter(f=>f.date===d))rows.push(`<div class="it"><span class="tag">Flight</span>${esc([f.route,f.times,f.flight].filter(Boolean).join(' · '))}</div>`);
+  for(const f of t.flights.filter(f=>f.date===d))rows.push(`<div class="it"><span class="tag">${nonFlight(t)?({car:'Drive',train:'Train'}[t.mode]||'Journey'):'Flight'}</span>${esc([f.route,f.times,f.flight].filter(Boolean).join(' · '))}</div>`);
   if(hh.name&&hh.inDate===d)rows.push(`<div class="it"><span class="tag">${hh.kind&&hh.kind!=='hotel'?'Stay':'Hotel'}</span>${hh.kind&&hh.kind!=='hotel'?'Arrive':'Check-in'}, ${esc(hh.name)}${hh.checkin?' · '+esc(hh.checkin):''}</div>`);
   if(hh.name&&hh.outDate===d)rows.push(`<div class="it"><span class="tag">${hh.kind&&hh.kind!=='hotel'?'Stay':'Hotel'}</span>${hh.kind&&hh.kind!=='hotel'?'Leave':'Check-out'}, ${esc(hh.name)}</div>`);
   const m=mesaRows(t,d);
@@ -420,12 +469,12 @@ function vDays(t){
   for(const b of m.ok){const hr=+hhmm(b.time).slice(0,2);rows.push(`<div class="it"><span class="tag g">${hr<11?'Breakfast':hr<16?'Lunch':'Dinner'}</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.party?', '+esc(b.party)+' people':''}${b.status&&b.status!=='booked'?' ('+esc(b.status)+')':''}<a href="${esc(S.settings.mesa)}" target="_blank" rel="noopener">Mesa ↗</a></div>`)}
   const cr=calRows(t,d,dups).map(it=>`<div class="it cl"><span class="tag g">Calendar</span>${esc(it.allDay?'':it.start.slice(11,16)+' ')}${esc(it.title)}</div>`);
   const mb=m.maybe.map(b=>`<div class="it"><span class="tag w">Maybe</span>${esc(hhmm(b.time))} · ${esc(b.name)}${b.city?' ('+esc(b.city)+')':''}<span style="margin-left:auto;white-space:nowrap"><button class="btn sm" data-act="mayyes" data-t="${t.id}" data-i="${esc(b.id)}">For this trip</button> <button class="btn sm" data-act="mayno" data-i="${esc(b.id)}">Not this trip</button></span></div>`);
-  h+=`<div class="dy"><div class="dd">${esc(fd(d))}</div>${rows.join('')||(cr.length||mb.length?'':'<div class="mu">Nothing planned yet.</div>')}${mb.join('')}${cr.join('')}</div>`;d=addD(d,1);n++}
+  h+=`<div class="dy"><div class="dd row"><span>${esc(fd(d))}</span>${wxChip(t,d)}</div>${rows.join('')||(cr.length||mb.length?'':'<div class="mu">Nothing planned yet.</div>')}${mb.join('')}${cr.join('')}</div>`;d=addD(d,1);n++}
  const st=[];
  st.push(F.mesa?`Restaurants come from your Mesa bookings. Mesa updated ${esc(stampTxt(F.mesa.at))}.`:`Restaurants: ${esc((F.mesaErr||'no Mesa bookings have arrived yet').replace(/\.$/,''))}.`);
  if(F.cal){const old=Date.now()-new Date(F.cal.at)>36*36e5;st.push(`Grey rows are copied from your Google Calendar, kept apart from the trip. Copied ${esc(stampTxt(F.cal.at))}${F.calWarn?'. The last check could not get a complete, current copy, so this may be out of date':old?'. This copy is old, so it may be out of date':''}.`)}else st.push('No Google Calendar copy yet.');
  if(F.err)st.push(`<span style="color:#c0392b">Instinct updates could not be fetched: ${esc(F.err)}</span>`);else if(F.okAt)st.push(`Instinct updates checked ${esc(ago(F.okAt))}.`);
- return h+`<div class="mu" style="margin-top:6px">${st.join('<br>')}</div></div>`}
+ {const w=wxFoot(t);if(w)st.push(w)}return h+`<div class="mu" style="margin-top:6px">${st.join('<br>')}</div></div>`}
 function vSheet(){const t=trip(S.open);
  return `<div id="sheet" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end"><div style="background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 14px 24px"><h3>Add to this trip</h3><div class="mu" style="margin-bottom:8px">Flight or hotel confirmation: send the screenshot, PDF or forwarded email to Instinct. Once Instinct has added it, the details arrive when you next open Trips.</div><button class="btn go wide" data-act="sheetsend">Send a confirmation to Instinct</button><div class="mu" style="margin:-4px 0 10px">Opens WhatsApp. Attach the confirmation there. Leave out any booking PIN, it is not needed.</div><button class="btn wide" data-act="sheethand">Add by hand (dinner, event, other)</button><button class="btn wide" style="margin:0" data-act="sheetx">Cancel</button></div></div>`}
 let SHEET=false;
