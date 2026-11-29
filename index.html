@@ -48,6 +48,7 @@ const MODE_TAG={car:'By car',train:'By train',other:'Other transport'};
 const nonFlight=t=>!!t.mode&&t.mode!=='flight';
 const ST={idea:['Idea',''],trying:['Trying to book','w'],booked:['Booked','ok'],failed:['Couldn\'t book','w'],needsok:['Needs your OK','w'],cancelled:['Cancelled','']};
 const itemsOf=(t,ty)=>(t.items||[]).filter(i=>i.type===ty).sort((a,b)=>(a.day||'9')<(b.day||'9')?-1:(a.day||'9')>(b.day||'9')?1:0);
+const orderedFlights=t=>[...(t.flights||[])].sort((a,b)=>{const d=(a.date||'').localeCompare(b.date||'');if(d)return d;const rank=f=>/^(back|in|return|inbound)$/i.test((f.label||'').trim())?1:0;return rank(a)-rank(b)});
 const stTag=s=>{const x=ST[s]||ST.idea;return `<span class="st ${x[1]}">${x[0]}</span>`};
 const isPast=t=>t.status!=='idea'&&(t.end||t.start)&&days(t.end||t.start)<0;
 const range=t=>t.start?(t.end&&t.end!==t.start?`${fd(t.start)} – ${fd(t.end)}`:fd(t.start)):'Dates to add';
@@ -113,7 +114,7 @@ function vTrip(t){
  if(!t){S.open=null;return vTrips()}
  const ed=S.edit===t.id;
  if(PS[t.id]===undefined){PS[t.id]=null;loadPS(t.id)}
- const fl=t.flights.map(f=>`<div class="fl"><div class="row"><b>${esc(f.label||'Flight')} · ${esc(fd(f.date))}</b>${ed?`<button class="btn sm danger" data-act="delfl" data-i="${f.id}">✕</button>`:''}</div>
+ const fl=orderedFlights(t).map(f=>`<div class="fl"><div class="row"><b>${esc(f.label||'Flight')} · ${esc(fd(f.date))}</b>${ed?`<button class="btn sm danger" data-act="delfl" data-i="${f.id}">✕</button>`:''}</div>
   ${ed?`<div class="g2"><div><span class="lbl">Label</span><input value="${esc(f.label)}" data-f="flight" data-id="${f.id}" data-k="label"></div><div><span class="lbl">Date</span><input type="date" value="${esc(f.date)}" data-f="flight" data-id="${f.id}" data-k="date"></div>
   <div><span class="lbl">Route</span><input value="${esc(f.route)}" placeholder="MAD → VIE" data-f="flight" data-id="${f.id}" data-k="route"></div><div><span class="lbl">Times</span><input value="${esc(f.times)}" placeholder="10:05–12:50" data-f="flight" data-id="${f.id}" data-k="times"></div>
   <div><span class="lbl">Airline / flight</span><input value="${esc(f.flight)}" placeholder="Iberia 3252" data-f="flight" data-id="${f.id}" data-k="flight"></div><div><span class="lbl">Booking ref</span><input value="${esc(f.ref)}" data-f="flight" data-id="${f.id}" data-k="ref"></div>
@@ -240,7 +241,7 @@ const A={
  addl:()=>{const p=document.getElementById('lp').value.trim(),n=document.getElementById('ln').value.trim();if(!p||!n)return toast('Programme and number needed');S.loyalty.push({id:uid(),prog:p,number:n,note:document.getElementById('lnote').value.trim()});save();render()},
  dell:e=>{if(confirm('Remove this number?')){S.loyalty=S.loyalty.filter(l=>l.id!==e.dataset.i);save();render()}},
  copyref:async e=>{const t=S.trips.find(x=>x.id===e.dataset.t),f=t&&t.flights.find(x=>x.id===e.dataset.i);if(!f||!f.ref)return;try{await navigator.clipboard.writeText(String(f.ref));toast('Copied '+f.ref)}catch(x){toast('Could not copy')}},
- shareflights:async e=>{const t=S.trips.find(x=>x.id===e.dataset.t);if(!t)return;const y=d=>d?pd(d).getFullYear():'';const head=(t.name||'Trip')+(t.start?', '+(t.end&&t.end!==t.start?fd(t.start)+' – '+fd(t.end)+' '+y(t.end):fd(t.start)+' '+y(t.start)):'');const lines=t.flights.map(f=>(f.label||'Flight')+(f.date?' '+fd(f.date):'')+': '+[f.route,f.flight,f.times].filter(Boolean).join(', '));const text=[head].concat(lines,['(local times)']).join('\n');if(navigator.share){try{await navigator.share({title:head,text});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);toast('Summary copied')}catch(x){toast('Could not share or copy')}},
+ shareflights:async e=>{const t=S.trips.find(x=>x.id===e.dataset.t);if(!t)return;const y=d=>d?pd(d).getFullYear():'';const head=(t.name||'Trip')+(t.start?', '+(t.end&&t.end!==t.start?fd(t.start)+' – '+fd(t.end)+' '+y(t.end):fd(t.start)+' '+y(t.start)):'');const lines=orderedFlights(t).map(f=>(f.label||'Flight')+(f.date?' '+fd(f.date):'')+': '+[f.route,f.flight,f.times].filter(Boolean).join(', '));const text=[head].concat(lines,['(local times)']).join('\n');if(navigator.share){try{await navigator.share({title:head,text});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(text);toast('Summary copied')}catch(x){toast('Could not share or copy')}},
  copyl:async e=>{const l=S.loyalty.find(x=>x.id===e.dataset.i);try{await navigator.clipboard.writeText(l.number);toast('Copied')}catch(x){toast('Could not copy')}},
  copybk:async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);S.lastBackup=Date.now();save();toast('Backup copied');render()}catch(e){const ta=document.getElementById('bk');ta.value=t;ta.select();toast('Select all and copy')}},
  restore:()=>{try{const d=JSON.parse(document.getElementById('bk').value);if(d.v!==1||!Array.isArray(d.trips))throw 0;if(!confirm('Replace everything on this phone with the backup?'))return;S=d;save();render();toast('Restored')}catch(e){toast('That is not a valid backup')}}
@@ -400,4 +401,3 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.f){const k=d.k,v=t.type==='checkbox'?t.checked:t.value;if(d.f==='trip'){trip(S.open)[k]=v;if(k==='start'||k==='end')render()}else if(d.f==='flight')trip(S.open).flights.find(f=>f.id===d.id)[k]=v;else if(d.f==='hotel'){if(SED===S.open&&SDRAFT&&S.edit!==S.open){SDRAFT[k]=v;return}const tr=trip(S.open);(tr.hotel=tr.hotel||{})[k]=v}else if(d.f==='search'){S.search[k]=v;render()}else if(d.f==='set')S.settings[k]=t.type==='checkbox'?v:v.trim();save()}});
 render();tripsAuto();feedRun(true);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
-
