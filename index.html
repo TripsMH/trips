@@ -318,12 +318,18 @@ function matchTrips(b){const ds=bdates(b).filter(Boolean),tr=b.trip||{};
  let c=S.trips.filter(t=>t.status!=='idea'&&t.start&&(ds.some(d=>inRange(t,d))||(tr.start&&tr.start<=(t.end||t.start)&&(tr.end||tr.start)>=t.start)));
  if(c.length>1&&tr.name){const n=c.filter(t=>norm(t.name)===norm(tr.name));if(n.length===1)c=n}
  return c}
+const SF=['from','to','depDate','depTime','arrDate','arrTime','tzDep','tzArr'];
+const okZone=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true}catch(e){return false}};
+function takeStruct(f,x){let any=false;for(const k of SF)if(x[k]){f[k]=String(x[k]);any=true}if(!any)return false;
+ if(x.from&&!x.tzDep)legZone(f,'dep');if(x.to&&!x.tzArr)legZone(f,'arr');
+ for(const z of['tzDep','tzArr']){if(f[z]&&!okZone(f[z])){f[z]='';legZone(f,z==='tzDep'?'dep':'arr')}if(x[z]&&f[z])f[z+'Src']='auto';if(!f[z])f[z+'Src']=''}
+ legDerive(f);return true}
 const FIELDS={flight:['date','route','times','flight','seat'],hotel:['name','conf','checkin','addr','inDate','outDate']};
-function changed(b,old){const it=b.type==='flight'?b.flight:b.hotel,out=[];for(const k of FIELDS[b.type]){if(it[k]&&it[k]!==old[k])out.push(`${k==='inDate'?'check-in date':k==='outDate'?'check-out date':k==='conf'?'confirmation':k}: ${old[k]||'(empty)'} → ${it[k]}`)}return out.join('; ')}
+function changed(b,old){const it=b.type==='flight'?b.flight:b.hotel,out=[];for(const k of FIELDS[b.type].concat(b.type==='flight'?SF:[])){if(it[k]&&it[k]!==old[k])out.push(`${k==='depTime'?'departure time':k==='arrTime'?'arrival time':k==='depDate'?'departure date':k==='arrDate'?'arrival date':k==='inDate'?'check-in date':k==='outDate'?'check-out date':k==='conf'?'confirmation':k}: ${old[k]||'(empty)'} → ${it[k]}`)}return out.join('; ')}
 function logAdd(t,kind,itemId,text){FD().added.push({id:uid(),tripId:t.id,kind,itemId,text,at:Date.now()})}
 function newTripFor(b){const tr=b.trip||{},ds=bdates(b).filter(Boolean).sort();const t={id:uid(),name:tr.name||(b.type==='hotel'?b.hotel.name:'New trip'),start:tr.start||ds[0]||'',end:tr.end||ds[ds.length-1]||'',route:tr.destination||'',status:'plan',flights:[],hotel:{},notes:'',checklist:[]};S.trips.push(t);FD().added.push({id:uid(),tripId:t.id,kind:'trip',itemId:t.id,text:`New trip "${t.name}" created`,at:Date.now()});return t}
 function putItem(t,b){const lk=bkey(b),F=FD();
- if(b.type==='flight'){const x=b.flight,f={id:uid(),label:x.label||(t.flights.length?'Back':'Out'),date:x.date,route:x.route,times:x.times,flight:x.flight,ref:x.ref,seat:x.seat,loyalty:'',key:lk};t.flights.push(f);logAdd(t,'flight',f.id,`${b.summary||'Flight '+x.route} added to "${t.name||'trip'}"`)}
+ if(b.type==='flight'){const x=b.flight,f={id:uid(),label:x.label||(t.flights.length?'Back':'Out'),date:x.date,route:x.route,times:x.times,flight:x.flight,ref:x.ref,seat:x.seat,loyalty:'',key:lk};takeStruct(f,x);t.flights.push(f);logAdd(t,'flight',f.id,`${b.summary||'Flight '+x.route} added to "${t.name||'trip'}"`)}
  else{const x=b.hotel;t.hotel={name:x.name,conf:x.conf,checkin:x.checkin,addr:x.addr,loyalty:'',inDate:x.inDate,outDate:x.outDate,key:lk};logAdd(t,'hotel',lk,`${b.summary||x.name} added to "${t.name||'trip'}"`)}
  if(!t.start){const ds=bdates(b).filter(Boolean).sort();t.start=(b.trip&&b.trip.start)||ds[0]||'';t.end=t.end||(b.trip&&b.trip.end)||ds[ds.length-1]||''}}
 function review(b,kind,text,choices,tripId){FD().review.push({id:uid(),kind,text,choices,b,tripId:tripId||''})}
@@ -339,7 +345,7 @@ function applyOne(b){const lk=bkey(b),label=b.summary||(b.type==='flight'?'Fligh
 function resolveReview(id,k){const F=FD(),r=F.review.find(x=>x.id===id);if(!r)return;const b=r.b,lk=bkey(b);
  F.review=F.review.filter(x=>x.id!==id);
  if(k==='keep'||k==='skip'){}
- else if(k==='update'){const at=findItem(lk,b.type);if(at){const it=b.type==='flight'?b.flight:b.hotel;for(const f of FIELDS[b.type])if(it[f])at.f[f]=it[f];if(b.type==='flight'&&at.f.depTime)legFromLegacy(at.f)}}
+ else if(k==='update'){const at=findItem(lk,b.type);if(at){const it=b.type==='flight'?b.flight:b.hotel;for(const f of FIELDS[b.type])if(it[f])at.f[f]=it[f];if(b.type==='flight'){if(!takeStruct(at.f,it)&&at.f.depTime)legFromLegacy(at.f)}}}
  else if(k==='remove'){const at=findItem(lk,b.type);if(at){if(b.type==='flight')at.t.flights=at.t.flights.filter(x=>x!==at.f);else at.t.hotel={}}}
  else if(k==='new'){putItem(newTripFor(b),b)}
  else if(k==='replace'){const t=trip(r.tripId);if(t){const old=t.hotel||{};putItem(t,b);t.hotel.loyalty=old.loyalty||''}}
