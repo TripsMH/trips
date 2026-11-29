@@ -159,7 +159,8 @@ function merge(d){let a=0,b=0;const has=(l,id)=>l.some(x=>x.id===id);
 /* ---------- next journey, checklist copy, weather ---------- */
 let CKMORE=false,WXBUSY={};
 const dmon=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-function nextLeg(t){if(isPast(t))return'';const td=ymd(today());const l=orderedFlights(t).find(f=>(f.depDate||f.date)&&(f.depDate||f.date)>=td);if(!l)return'';const dt=l.depDate||l.date,tm=l.depTime||(l.times||'').slice(0,5);return `<div style="font-size:13px;font-weight:600;margin:0 0 4px">Next: ${esc([l.flight,l.route||[l.from,l.to].filter(Boolean).join(' → ')].filter(Boolean).join(' '))} · ${esc(fd(dt))}${/^\d\d:\d\d$/.test(tm)?', '+esc(tm):''}</div>`}
+function legUpcoming(f){const dt=f.depDate||f.date;if(!dt)return false;const tm=f.depTime||(f.times||'').slice(0,5);let ms;try{if(/^\d\d:\d\d$/.test(tm)&&f.tzDep&&f.depDate)ms=zoned(f.depDate,tm,f.tzDep);else if(/^\d\d:\d\d$/.test(tm))ms=new Date(dt+'T'+tm+':00').getTime();else ms=new Date(dt+'T23:59:59').getTime()}catch(e){ms=NaN}if(isNaN(ms))ms=new Date(dt+'T23:59:59').getTime();return ms>=Date.now()}
+function nextLeg(t){if(isPast(t))return'';const l=orderedFlights(t).find(f=>legUpcoming(f));if(!l)return'';const dt=l.depDate||l.date,tm=l.depTime||(l.times||'').slice(0,5);return `<div style="font-size:13px;font-weight:600;margin:0 0 4px">Next: ${esc([l.flight,l.route||[l.from,l.to].filter(Boolean).join(' → ')].filter(Boolean).join(' '))} · ${esc(fd(dt))}${/^\d\d:\d\d$/.test(tm)?', '+esc(tm):''}</div>`}
 function ckSources(t){return S.trips.filter(x=>x.id!==t.id&&(x.checklist||[]).length).sort((a,b)=>(b.start||'').localeCompare(a.start||''))}
 function ckLbl(x){return esc((x.name||'Untitled trip')+(x.start?', '+dmon(x.start):'')+' ('+x.checklist.length+' item'+(x.checklist.length==1?'':'s')+')')}
 function ckCopyUI(t){if((t.checklist||[]).length)return'';const src=ckSources(t);if(!src.length)return'';
